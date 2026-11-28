@@ -13,9 +13,6 @@ Useful for:
 - Games
 - and so on.
 
-## Known Issues
-- [Currently Screen recording / render to GIF is unoptimized and can be dangerous](https://github.com/mmj-the-fighter/Spinach/issues/1)
-
 ## Acknowledgements & Thanks 
 In chronological order (2015 - present):  
 - Akshay Aradhya (For writing an easy to grasp tutorial on Tic Tac Toe AI, it influenced the design of Tic Tac Toe example)
