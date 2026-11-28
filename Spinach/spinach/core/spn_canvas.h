@@ -1,7 +1,8 @@
 #ifndef SPN_CANVAS_H
 #define SPN_CANVAS_H
-
+#include <vector>
 #include "../common/spn_common_defs.h"
+#include "spn_geom.h"
 
 namespace spn 
 {
@@ -13,7 +14,7 @@ namespace spn
 	public:
 		Canvas(unsigned int aWidth, unsigned int aHeight);
 		~Canvas();
-
+		void ReserveFloodFillStack(size_t size = 0);
 		void FillAnything();
 		void Clear();
 		void SetClippingRectangle(int left, int top, int widht, int height);
@@ -75,7 +76,13 @@ namespace spn
 		void FlipHorizontally();
 		void FlipVertically();
 		void SetAlpha(float alpha);
-		void FloodFill(
+		void FloodFillR(
+			int x,
+			int y,
+			unsigned int targetColor,
+			unsigned int replacementColor
+		);
+		void FloodFillNr(
 			int x,
 			int y,
 			unsigned int targetColor,
@@ -211,6 +218,7 @@ namespace spn
 
 
 	private:
+		std::vector<spn::Vec2d<int>> floodFillStack;
 		Rect clipRect;
 		RFont * font;
 		unsigned char * pixBuffer;

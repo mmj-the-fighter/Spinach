@@ -67,6 +67,16 @@ namespace spn
 		DrawCString(fpsCString, x, y);
 	}
 
+	void Canvas::ReserveFloodFillStack(size_t size) {
+		if(size == 0){
+			floodFillStack.reserve(numOfPixels);
+		}
+		else {
+			floodFillStack.reserve(size);
+		}
+		
+	}
+
 	//For debugging 
 	void Canvas::FillAnything()
 	{
@@ -87,7 +97,58 @@ namespace spn
 		}
 	}
 
-	void Canvas::FloodFill(
+
+	void Canvas::FloodFillNr(
+		int x,
+		int y,
+		unsigned int targetColor,
+		unsigned int replacementColor
+	) {
+		/*
+		floodfill x y tcolor rcolor :
+			push x y to stack
+			while stack not empty :
+				t = pop stack
+				if t is out of screen bounds
+					continue;
+				if color at t is not tcolor
+					continue
+				replace color of t with rcolor
+				push 4 neighbours of t to stack
+			while end
+		floodfill end
+		*/
+		unsigned char tr = (unsigned char)((targetColor >> 16) & 0xFF);
+		unsigned char tg = (unsigned char)((targetColor >> 8) & 0xFF);
+		unsigned char tb = (unsigned char)(targetColor & 0xFF);
+		unsigned char rr = (unsigned char)((replacementColor >> 16) & 0xFF);
+		unsigned char rg = (unsigned char)((replacementColor >> 8) & 0xFF);
+		unsigned char rb = (unsigned char)(replacementColor & 0xFF);
+		floodFillStack.clear();
+		floodFillStack.push_back({ x,y });
+		while (!floodFillStack.empty()) {
+			spn::Vec2d<int> t = floodFillStack.back();
+			floodFillStack.pop_back();
+			if (t.x < 0 || t.x >= width || t.y < 0 || t.y >= height) {
+				continue;
+			}
+			unsigned char* loc = pixBuffer + pitch * t.y + t.x * channels;
+			unsigned char b = *loc;
+			unsigned char g = *(loc + 1);
+			unsigned char r = *(loc + 2);
+			if (r != tr || g != tg || b != tb) {
+				continue;
+			}
+			*loc = rb;
+			*(loc + 1) = rg;
+			*(loc + 2) = rr;
+			floodFillStack.push_back({ t.x+1,t.y });
+			floodFillStack.push_back({ t.x-1,t.y });
+			floodFillStack.push_back({ t.x,t.y-1 });
+			floodFillStack.push_back({ t.x,t.y+1 });
+		}
+	}
+	void Canvas::FloodFillR(
 		int x,
 		int y,
 		unsigned int targetColor,
@@ -112,10 +173,10 @@ namespace spn
 		*loc = rb;
 		*(loc+1) = rg;
 		*(loc+2) = rr;
-		FloodFill(x + 1, y, targetColor, replacementColor);
-		FloodFill(x - 1, y, targetColor, replacementColor);
-		FloodFill(x, y-1, targetColor, replacementColor);
-		FloodFill(x, y+1, targetColor, replacementColor);
+		FloodFillR(x + 1, y, targetColor, replacementColor);
+		FloodFillR(x - 1, y, targetColor, replacementColor);
+		FloodFillR(x, y-1, targetColor, replacementColor);
+		FloodFillR(x, y+1, targetColor, replacementColor);
 	}
 
 	void Canvas::FlipHorizontally() 
