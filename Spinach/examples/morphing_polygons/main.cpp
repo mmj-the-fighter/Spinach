@@ -129,7 +129,7 @@ void UpdateAndRender(spn::Canvas* canvas) {
 	canvas->SetPrimaryColorUint(0xffff00);
 	DrawPoly(canvas, c);
 	Point ct = Centroid(c);
-	canvas->FloodFill(ct.x, ct.y, 0x0, 0x00008b);
+	canvas->FloodFillNr(ct.x, ct.y, 0x0, 0x00008b);
 	canvas->SetPrimaryColorUint(0xffffff);
 	++frameCount;
 }
@@ -172,6 +172,7 @@ int main(int argc, char* argv[])
 	sc.SetInputHandler(HandleInput);	
 	sc.SetWindowTitle("Spinach Demo");
 	sc.GetCanvas()->SetPrimaryColor(255, 255, 0);
+	sc.GetCanvas()->ReserveFloodFillStack();
 	sc.SetTargetFramesPerSecond(30);
 	SetAnimationDelay(2.5, 30);
 	sc.LockFps(true);
