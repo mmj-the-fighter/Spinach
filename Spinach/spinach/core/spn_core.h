@@ -81,9 +81,13 @@ namespace spn
 		int msfGifCentiSecondsPerFrame=0;
 		int msfGifQuality=16;
 		void ProcessRecording();
+		void ProcessRecordingToFile();
+		FILE* fpGif;
 	public:
 		void StartRecording();
+		void StartRecordingToFile();
 		void StopRecording(bool saveData);
+		void StopRecordingToFile(bool saveData);
 #endif
 	};
 }

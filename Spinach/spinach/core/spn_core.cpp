@@ -10,6 +10,7 @@
 
 //#define SHOWFRAMESTATS
 #define SINGLEMEMCOPY
+#define USE_FILE_BASED_GIF_RECORDING
 
 
 
@@ -31,6 +32,12 @@ namespace spn
 
 	bool SpinachCore::Init(unsigned int width, unsigned int height, const char* fontDir)
 	{
+		std::cout << "Esc:\tClose App\n";
+		std::cout << "F12:\tTake Screenshot\n";
+		std::cout << "F8:\tStart Screen recording\n";
+		std::cout << "F10:\tStop Screen recording\n";
+		std::cout << "F6:\tAbortScreen recording\n";
+
 		SetTargetFramesPerSecond(DEFAULTFPS);
 		strcpy(appName, " ");
 
@@ -159,17 +166,31 @@ namespace spn
 #ifdef MSF_GIF_DEFINED
 					case SDLK_F8:
 						if (!isRecording) {
+							//StartRecording();
+#ifdef USE_FILE_BASED_GIF_RECORDING
+							StartRecordingToFile();
+#else
 							StartRecording();
+#endif
 						}
 						break;
 					case SDLK_F10:
 						if (isRecording) {
+#ifdef USE_FILE_BASED_GIF_RECORDING
+							StopRecordingToFile(true);
+#else
 							StopRecording(true);
+#endif
+
 						}
 						break;
 					case SDLK_F6:
 						if (isRecording) {
-							StopRecording(false);
+#ifdef USE_FILE_BASED_GIF_RECORDING
+							StopRecordingToFile(true);
+#else
+							StopRecording(true);
+#endif
 						}
 						break;
 #endif
@@ -319,6 +340,74 @@ namespace spn
 			std::cout << "Recording aborted." << '\n';
 		}
 		msf_gif_free(msfGifResult);
+		isRecording = false;
+		SDL_SetWindowTitle(window, appName);
+	}
+	////
+	void SpinachCore::StartRecordingToFile() {
+		if (isRecording) {
+			return;
+		}
+		char fileName[256];
+		GetFilenameFromCurrentTime(fileName, "REC_SECONDS", ".gif");
+		fpGif = fopen(fileName, "wb");
+		msfGifState = {};
+		msf_gif_bgra_flag = true;
+		//msf_gif_alpha_threshold = 128;
+		msf_gif_begin_to_file(&msfGifState, 
+			canvas->GetWidth(), 
+			canvas->GetHeight(), 
+			(MsfGifFileWriteFunc)fwrite, fpGif);
+		std::cout << "Recording started to file " <<fileName << '\n';
+		isRecording = true;
+		recordingPingPongMaxFrameCount = targetFramesPerSecond / 2;
+		if (recordingPingPongMaxFrameCount == 0) {
+			recordingPingPongMaxFrameCount = 1;
+		}
+		recordingPingPongFrame = recordingPingPongMaxFrameCount;
+	}
+
+	void SpinachCore::ProcessRecordingToFile() {
+		//////////////////////////////////
+		//for giving a flickering notification of recording
+		if (recordingPingPongFrame == recordingPingPongMaxFrameCount) {
+			SDL_SetWindowTitle(window, "Recording...");
+		}
+		else if (recordingPingPongFrame == 0) {
+			SDL_SetWindowTitle(window, " ");
+		}
+		--recordingPingPongFrame;
+		if (recordingPingPongFrame < -recordingPingPongMaxFrameCount) {
+			recordingPingPongFrame = recordingPingPongMaxFrameCount;
+		}
+		//////////////////////////////////////////////
+		//This portion of the code set the gif rendering speed and 
+		//records the frame
+		static const int framesCap = 25;
+		float frameTime = canvas->GetLastFrameTime();
+		if (frameTime < 0.0001) {
+			recordingPingPongFrame = recordingPingPongMaxFrameCount;
+		}
+		else {
+			recordingPingPongMaxFrameCount = std::min(
+				static_cast<int>(1.0 / frameTime),
+				framesCap
+			);
+		}
+		msfGifCentiSecondsPerFrame = canvas->GetLastFrameTime() * 100;
+		msfGifCentiSecondsPerFrame = std::max(2, msfGifCentiSecondsPerFrame);
+		msf_gif_frame_to_file(&msfGifState, canvas->GetPixelBuffer(),
+			msfGifCentiSecondsPerFrame, msfGifQuality,
+			canvas->GetWidth() * 4);
+	}
+
+	void SpinachCore::StopRecordingToFile(bool saveData) {
+		if (!isRecording) {
+			return;
+		}
+		std::cout << "Recording ended in file...\n";
+		msf_gif_end_to_file(&msfGifState);
+		fclose(fpGif);
 		isRecording = false;
 		SDL_SetWindowTitle(window, appName);
 	}
