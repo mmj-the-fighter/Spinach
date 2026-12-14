@@ -50,6 +50,60 @@ void Sierpinski(spn::Canvas* canvas, vec2 points[3], int iterations) {
 	}
 }
 
+
+int testImageScale(int argc, char* argv[])
+{
+	spn::Image img;
+	img.CreateFromPpmRaw("../examples/res_for_examples/lena.ppm");
+
+	spn::Image* downscaledImage = new spn::Image(128, 128);
+	spn::Image* upscaledImage = new spn::Image(
+		static_cast<float>(img.GetCanvas()->GetWidth()) * 1.5,
+		static_cast<float>(img.GetCanvas()->GetHeight()) * 1.5);
+	img.Scale(spn::NEAREST, downscaledImage);
+	img.Scale(spn::BLERP, upscaledImage);
+
+	spn::SpinachCore sc;
+	if (!sc.Init(640, 480, "../res/")) {
+		return 1;
+	}
+
+	spn::Canvas* canvas = sc.GetCanvas();
+
+
+	canvas->Clear();
+	canvas->EnableAlphaBlending(true);
+	canvas->DrawImage(&img, 10, 10);
+	canvas->DrawCString("img", 100, 400);
+	canvas->DrawCString("Click for next", 100, 400 - 40);
+	sc.RenderCanvas();
+	sc.WaitForEvents();
+	canvas->EnableAlphaBlending(false);
+
+	canvas->Clear();
+	canvas->EnableAlphaBlending(true);
+	canvas->DrawImage(upscaledImage, 10, 10);
+	canvas->DrawCString("upscaledImage", 100, 400);
+	canvas->DrawCString("Click for next", 100, 400 - 40);
+	sc.RenderCanvas();
+	sc.WaitForEvents();
+	canvas->EnableAlphaBlending(false);
+
+	canvas->Clear();
+	canvas->EnableAlphaBlending(true);
+	canvas->DrawImage(downscaledImage, 10, 10);
+	canvas->DrawCString("downscaledImage", 100, 400);
+	canvas->DrawCString("Click for next", 100, 400 - 40);
+	sc.RenderCanvas();
+	sc.WaitForEvents();
+	canvas->EnableAlphaBlending(false);
+
+
+	delete downscaledImage;
+	delete upscaledImage;
+	return 0;
+}
+
 int main(int argc, char* argv[])
 {
 	spn::Image img;

@@ -296,20 +296,103 @@ namespace spn
 		return true;
 	}
 
-	void Image::Scale(ScaleMethod sm, Image* dstImage) {
-		switch (sm) {
-		case NEAREST:
-			return ScaleNearest(dstImage);
-		case BLERP:
-			return ScaleBlerp(dstImage);
-		}
-	}
 
+	// This function is based on the MIT licensed 
+	// sourcecode gist authored by Meitar Basson on 2026 
+	// Gist:https://gist.github.com/meitarBass/ff224ae087e1ffd3a1b50b74b6721e1a
 	// Copyright and License for this function 
 	// SPDX-License-Identifier: MIT
 	// SPDX-FileCopyrightText: 2026 Meitar Basson
+	void Image::SamplePixelBlerp(
+		float x, float y,
+		unsigned char* srcPixels,int width, int height,
+		unsigned char* r, unsigned char* g, unsigned char* b) 
+	{
+		int x0 = (int)floorf(x);
+		int y0 = (int)floorf(y);
+		int x1 = x0 + 1;
+		int y1 = y0 + 1;
+
+		float tx = x - x0;
+		float ty = y - y0;
+		int ix0 = (int)std::clamp(x0, 0, width - 1);
+		int iy0 = (int)std::clamp(y0, 0, height - 1);
+		int ix1 = (int)std::clamp(x1, 0, width - 1);
+		int iy1 = (int)std::clamp(y1, 0, height - 1);
+		int p00i = iy0 * width + ix0;
+		float p00b = srcPixels[p00i * 4];
+		float p00g = srcPixels[p00i * 4 + 1];
+		float p00r = srcPixels[p00i * 4 + 2];
+
+		int p10i = iy0 * width + ix1;
+		float p10b = srcPixels[p10i * 4];
+		float p10g = srcPixels[p10i * 4 + 1];
+		float p10r = srcPixels[p10i * 4 + 2];
+
+		int p01i = iy1 * width + ix0;
+		float p01b = srcPixels[p01i * 4];
+		float p01g = srcPixels[p01i * 4 + 1];
+		float p01r = srcPixels[p01i * 4 + 2];
+
+		int p11i = iy1 * width + ix1;
+		float p11b = srcPixels[p11i * 4];
+		float p11g = srcPixels[p11i * 4 + 1];
+		float p11r = srcPixels[p11i * 4 + 2];
+		float topr = lerp(p00r, p10r, tx);
+		float topg = lerp(p00g, p10g, tx);
+		float topb = lerp(p00b, p10b, tx);
+		float bottomr = lerp(p01r, p11r, tx);
+		float bottomg = lerp(p01g, p11g, tx);
+		float bottomb = lerp(p01b, p11b, tx);
+		float finalr = lerp(topr, bottomr, ty);
+		float finalg = lerp(topg, bottomg, ty);
+		float finalb = lerp(topb, bottomb, ty);
+		*b = (unsigned char)(finalb + 0.5f);
+		*g = (unsigned char)(finalg + 0.5f);
+		*r = (unsigned char)(finalr + 0.5f);
+	}
+
+	// This function is based on the MIT licensed 
+	// sourcecode gist authored by Meitar Basson on 2026 
 	// Gist:https://gist.github.com/meitarBass/ff224ae087e1ffd3a1b50b74b6721e1a
-	void Image::ScaleBlerp(Image* destination) {
+	// Copyright and License for this function 
+	// SPDX-License-Identifier: MIT
+	// SPDX-FileCopyrightText: 2026 Meitar Basson
+	void Image::SamplePixelNearest(float x, float y,
+		unsigned char* srcPixels, int width, int height,
+		unsigned char* r, unsigned char* g, unsigned char* b)
+	{
+		int xr = static_cast<int>(std::round(std::clamp(x, 0.0f, width - 1.0f)));
+		int yr = static_cast<int>(std::round(std::clamp(y, 0.0f, height - 1.0f)));
+		int pixelIndex = yr * width + xr;
+		*b = srcPixels[pixelIndex * 4];
+		*g = srcPixels[pixelIndex * 4 + 1];
+		*r = srcPixels[pixelIndex * 4 + 2];
+	}
+
+
+	// This function is based on the MIT licensed 
+	// sourcecode gist authored by Meitar Basson on 2026 
+	// Gist:https://gist.github.com/meitarBass/ff224ae087e1ffd3a1b50b74b6721e1a
+	// Copyright and License for this function 
+	// SPDX-License-Identifier: MIT
+	// SPDX-FileCopyrightText: 2026 Meitar Basson
+	void Image::Scale(ScaleMethod scaleMethod, Image* destination) {
+		void (Image::* sampler)(
+			float, float,
+			unsigned char*, int, int,
+			unsigned char*, unsigned char*, unsigned char*);
+		switch (scaleMethod) {
+		case NEAREST:
+			sampler = &Image::SamplePixelNearest;
+			break;
+		case BLERP:
+			sampler = &Image::SamplePixelBlerp;
+			break;
+		default:
+			sampler = &Image::SamplePixelNearest;
+			break;
+		}
 		int target_width = destination->GetCanvas()->GetWidth();
 		int target_height = destination->GetCanvas()->GetHeight();
 		if (target_width <= 0 || target_height <= 0) {
@@ -325,84 +408,16 @@ namespace spn
 			for (int x_d = 0; x_d < target_width; x_d++) {
 				float scaled_x_pos = (x_d + 0.5f) * scale_x - 0.5f;
 				float scaled_y_pos = (y_d + 0.5f) * scale_y - 0.5f;
-				int x0 = (int)floorf(scaled_x_pos);
-				int y0 = (int)floorf(scaled_y_pos);
-				int x1 = x0 + 1;
-				int y1 = y0 + 1;
-
-				float tx = scaled_x_pos - x0;
-				float ty = scaled_y_pos - y0;
-				int ix0 = (int)std::clamp(x0, 0, width - 1);
-				int iy0 = (int)std::clamp(y0, 0, height - 1);
-				int ix1 = (int)std::clamp(x1, 0, width - 1);
-				int iy1 = (int)std::clamp(y1, 0, height - 1);
-				int p00i = iy0 * width + ix0;
-				float p00b = srcPix[p00i*4];
-				float p00g = srcPix[p00i*4+1];
-				float p00r = srcPix[p00i*4+2];
-				
-				int p10i = iy0 * width + ix1;
-				float p10b = srcPix[p10i*4];
-				float p10g = srcPix[p10i*4+1];
-				float p10r = srcPix[p10i*4+2];
-
-				int p01i = iy1 * width + ix0;
-				float p01b = srcPix[p01i*4];
-				float p01g = srcPix[p01i*4+1];
-				float p01r = srcPix[p01i*4+2];
-				
-				int p11i = iy1 * width + ix1;
-				float p11b = srcPix[p11i*4];
-				float p11g = srcPix[p11i*4+1];
-				float p11r = srcPix[p11i*4+2];
-				float topr = lerp(p00r, p10r, tx);
-				float topg = lerp(p00g, p10g, tx);
-				float topb = lerp(p00b, p10b, tx);
-				float bottomr = lerp(p01r, p11r, tx);
-				float bottomg = lerp(p01g, p11g, tx);
-				float bottomb = lerp(p01b, p11b, tx);
-				float finalr = lerp(topr, bottomr, ty);
-				float finalg = lerp(topg, bottomg, ty);
-				float finalb = lerp(topb, bottomb, ty);
-				int pixi = y_d * target_width + x_d;
-				dstPix[pixi*4] = (unsigned char)(finalb + 0.5f);
-				dstPix[pixi*4+1] = (unsigned char)(finalg + 0.5f);
-				dstPix[pixi*4+2] = (unsigned char)(finalr + 0.5f);
-				dstPix[pixi*4+3] = 255;
+				int destPixelIndex = y_d * target_width + x_d;
+				unsigned char r = 0, g = 0, b = 0;
+				(this->*sampler)(scaled_x_pos, scaled_y_pos, srcPix, width, height, &r, &g, &b);
+				dstPix[destPixelIndex * 4] = b;
+				dstPix[destPixelIndex * 4 + 1] = g;
+				dstPix[destPixelIndex * 4 + 2] = r;
+				dstPix[destPixelIndex * 4 + 3] = 255;
 			}
 		}
-	}
 
-	// Copyright and License for this function 
-	// SPDX-License-Identifier: MIT
-	// SPDX-FileCopyrightText: 2026 Meitar Basson
-	// Gist:https://gist.github.com/meitarBass/ff224ae087e1ffd3a1b50b74b6721e1a
-	void Image::ScaleNearest(Image* destination) {
-		int target_width = destination->GetCanvas()->GetWidth();
-		int target_height = destination->GetCanvas()->GetHeight();
-		if (target_width <= 0 || target_height <= 0) {
-			return;
-		}
-		unsigned char* srcPix = canvas->GetPixelBuffer();
-		unsigned char* dstPix = destination->GetCanvas()->GetPixelBuffer();
-		int width = canvas->GetWidth();
-		int height = canvas->GetHeight();
-		float scale_x = width / static_cast<float>(target_width);
-		float scale_y = height / static_cast<float>(target_height);
-		for (int y_d = 0; y_d < target_height; y_d++) {
-			for (int x_d = 0; x_d < target_width; x_d++) {
-				float src_x = (x_d + 0.5f) * scale_x - 0.5f;
-				float src_y = (y_d + 0.5f) * scale_y - 0.5f;
-				int x_scaled = static_cast<int>(std::round(std::clamp(src_x, 0.0f, width - 1.0f)));
-				int y_scaled = static_cast<int>(std::round(std::clamp(src_y, 0.0f, height - 1.0f)));
-				int dst = y_d * target_width + x_d;
-				int src = y_scaled * width + x_scaled;
-				dstPix[dst*4] = srcPix[src*4];
-				dstPix[dst*4+1] = srcPix[src*4+1];
-				dstPix[dst*4+2] = srcPix[src*4+2];
-				dstPix[dst*4+3] = 255;
-			}
-		}
 	}
 }
 

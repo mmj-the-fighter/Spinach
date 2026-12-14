@@ -28,6 +28,7 @@ namespace spn
 		bool CreateFromPpmRaw(const char* fileName);
 		bool CreateFromPpmAscii(const char* fileName);
 		bool SaveAsPng(const char* fileName);
+		void Scale(ScaleMethod scaleMethod, Image* dstImage);
 		inline Canvas* GetCanvas() {
 			return canvas;
 		}
@@ -35,16 +36,19 @@ namespace spn
 			canvas = aCanvas;
 		}
 		Image* Clone();
-		void Scale(ScaleMethod sm, Image* dstImage);
 	private:
 		Canvas *canvas;
 		inline float lerp(float s, float e, float t) {
 			return s + t * (e - s);
 		}
-		void ScaleNearest(Image* dstImage);
-		void ScaleBlerp(Image* dstImage);
+		
 		void DestroyCanvas();
-
+		void SamplePixelBlerp(float x, float y,
+			unsigned char* pixels, int w, int h,
+			unsigned char* r, unsigned char* g, unsigned char* b);
+		void SamplePixelNearest(float x, float y,
+			unsigned char* pixels, int w, int h,
+			unsigned char* r, unsigned char* g, unsigned char* b);
 	};
 }
 
