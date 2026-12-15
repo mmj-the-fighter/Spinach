@@ -5,7 +5,7 @@ namespace spn
 {
 	class Canvas;
 
-	enum ScaleMethod {
+	enum SamplingMethod {
 		NEAREST,
 		BLERP
 	};
@@ -28,7 +28,8 @@ namespace spn
 		bool CreateFromPpmRaw(const char* fileName);
 		bool CreateFromPpmAscii(const char* fileName);
 		bool SaveAsPng(const char* fileName);
-		void Scale(ScaleMethod scaleMethod, Image* dstImage);
+		void Scale(SamplingMethod samplingMethod, Image* dstImage);
+
 		inline Canvas* GetCanvas() {
 			return canvas;
 		}

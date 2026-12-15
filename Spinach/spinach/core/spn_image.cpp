@@ -377,12 +377,12 @@ namespace spn
 	// Copyright and License for this function 
 	// SPDX-License-Identifier: MIT
 	// SPDX-FileCopyrightText: 2026 Meitar Basson
-	void Image::Scale(ScaleMethod scaleMethod, Image* destination) {
+	void Image::Scale(SamplingMethod samplingMethod, Image* destination) {
 		void (Image::* sampler)(
 			float, float,
 			unsigned char*, int, int,
 			unsigned char*, unsigned char*, unsigned char*);
-		switch (scaleMethod) {
+		switch (samplingMethod) {
 		case NEAREST:
 			sampler = &Image::SamplePixelNearest;
 			break;
