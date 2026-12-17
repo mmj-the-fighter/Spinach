@@ -43,7 +43,18 @@ namespace spn
 		m[3] = T(0); 	m[4] = sfy;	m[5] = T(0);
 		m[6] = T(0); 	m[7] = T(0); 	m[8] = T(1);
 	}
-	
+
+	template <typename T>
+	void AffineTransform<T>::TransformVector(spn::Vec3d<T>& v) const
+	{
+		T x = v.x;
+		T y = v.y;
+		T z = v.z;
+		v.x = m[0] * x + m[1] * y + m[2] * z;
+		v.y = m[3] * x + m[4] * y + m[5] * z;
+		v.z = m[6] * x + m[7] * y + m[8] * z;
+	}
+
 	template <typename T>
 	void AffineTransform<T>::PreMultiply(const AffineTransform<T>& t)
 	{
@@ -91,6 +102,12 @@ namespace spn
 			m[0] * (m[4] * m[8] - m[5] * m[7])
 			- m[1] * (m[3] * m[8] - m[5] * m[6])
 			+ m[2] * (m[3] * m[7] - m[4] * m[6]);
+	}
+
+	template <typename T>
+	bool AffineTransform<T>::IsInvertible() {
+		T det = Determinant();
+		return (det == 0) ? false : true;
 	}
 	
 	template <typename T>

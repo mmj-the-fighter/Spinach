@@ -14,6 +14,17 @@ namespace spn
     using Vec2f = Vec2d<float>;
     using Vec2i = Vec2d<int>;
 
+
+    template<typename T = double>
+    struct Vec3d {
+        T x;
+        T y;
+        T z;
+    };
+
+    using Vec3f = Vec3d<float>;
+    using Vec3i = Vec3d<int>;
+
     template<typename T>
     inline static T Lerp(T a, T b, T t) {
         return a + (b - a) * t;

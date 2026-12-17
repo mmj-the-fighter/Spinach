@@ -7,6 +7,9 @@
 #include <spn_image.h>
 #include <spn_profiler.h>
 #include "imageproc/imageproc.h"
+#include "spn_affine_transform.h"
+#define TORADIANS(x)	((x)*0.0174532925f)
+#define TODEGREES(x)	((x)*57.295779513f)
 
 
 struct vec2
@@ -50,18 +53,90 @@ void Sierpinski(spn::Canvas* canvas, vec2 points[3], int iterations) {
 	}
 }
 
+spn::Image* TransformImage(
+	spn::Image* img, 
+	float tx, float ty,
+	float angle, float scaleFactor,
+	spn::Vec2d<float>& origin,
+	spn::SamplingMethod samplingMethod) { 
+	
+	spn::AffineTransform<float> trans;
+	trans.Translate(tx, ty);
+	
+	spn::AffineTransform<float> rot;
+	rot.Rotate(TORADIANS(angle));
+	
+	spn::AffineTransform<float> scale;
+	scale.Scale(scaleFactor, scaleFactor);
 
-int testImageScale(int argc, char* argv[])
+	spn::AffineTransform<float> xform;
+	xform = trans;
+	xform.PostMultiply(rot);
+	xform.PostMultiply(scale);
+
+	spn::Image* destImage =
+		spn::ImageAffineTransformer::MakeDestinationImage(
+			img, origin, xform);
+	spn::ImageAffineTransformer::Transform(
+		img,
+		destImage,
+		origin,
+		xform,
+		samplingMethod);
+	return destImage;
+}
+
+
+int main(int argc, char* argv[])
+{
+	spn::Image img;
+	img.CreateFromPpmRaw("../examples/res_for_examples/Girl_with_a_Pearl_Earring_Gold_Frame.ppm");
+	
+	spn::Vec2d<float> origin;
+	spn::Image* xformedImage = TransformImage(&img, 
+											50, 50, 
+											20, 
+											1.5, 
+											origin, 
+										spn::SamplingMethod::BLERP);
+
+	spn::SpinachCore sc;
+	if (!sc.Init(1024, 760, "../res/")) {
+		return 1;
+	}
+	spn::Canvas* canvas = sc.GetCanvas();
+	canvas->Clear();
+	canvas->EnableAlphaBlending(true);
+	canvas->DrawImage(&img, 150, 50);
+	sc.RenderCanvas();
+	sc.WaitForEvents();
+	canvas->EnableAlphaBlending(false);
+
+	canvas->Clear();
+	canvas->EnableAlphaBlending(true);
+	canvas->DrawImage(&img, 150, 50);
+	canvas->DrawImage(xformedImage, 150 + origin.x, 50 + origin.y);
+	sc.RenderCanvas();
+	sc.WaitForEvents();
+	canvas->EnableAlphaBlending(false);
+	delete xformedImage;
+	return 0;
+}
+
+int testImageScale1()
 {
 	spn::Image img;
 	img.CreateFromPpmRaw("../examples/res_for_examples/lena.ppm");
 
 	spn::Image* downscaledImage = new spn::Image(128, 128);
+	img.Scale(spn::NEAREST, downscaledImage);
+
 	spn::Image* upscaledImage = new spn::Image(
 		static_cast<float>(img.GetCanvas()->GetWidth()) * 1.5,
 		static_cast<float>(img.GetCanvas()->GetHeight()) * 1.5);
-	img.Scale(spn::NEAREST, downscaledImage);
 	img.Scale(spn::BLERP, upscaledImage);
+	
+	
 
 	spn::SpinachCore sc;
 	if (!sc.Init(640, 480, "../res/")) {
@@ -104,7 +179,7 @@ int testImageScale(int argc, char* argv[])
 	return 0;
 }
 
-int main(int argc, char* argv[])
+int test(int argc, char* argv[])
 {
 	spn::Image img;
 

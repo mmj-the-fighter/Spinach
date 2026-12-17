@@ -1,15 +1,21 @@
 #ifndef SPN_IMAGE_H
 #define SPN_IMAGE_H
 
+#include "spn_geom.h"
+
 namespace spn
 {
 	class Canvas;
+	
+	template<typename T>
+	class AffineTransform;
 
 	enum SamplingMethod {
 		NEAREST,
 		BLERP
 	};
 
+	
 	class Image
 	{
 	public:
@@ -29,6 +35,7 @@ namespace spn
 		bool CreateFromPpmAscii(const char* fileName);
 		bool SaveAsPng(const char* fileName);
 		void Scale(SamplingMethod samplingMethod, Image* dstImage);
+		
 
 		inline Canvas* GetCanvas() {
 			return canvas;
@@ -51,7 +58,37 @@ namespace spn
 			unsigned char* pixels, int w, int h,
 			unsigned char* r, unsigned char* g, unsigned char* b);
 	};
+
+	class ImageAffineTransformer
+	{
+	public:
+		static bool IsTransformInvertible(AffineTransform<float>& at);
+		static Image* MakeDestinationImage(
+			Image* srcImage,
+			spn::Vec2d<float>& origin, 
+			const AffineTransform<float>& at);
+		static bool Transform(Image* srcImage, 
+			Image* destImage, 
+			spn::Vec2d<float>& origin,
+			AffineTransform<float>& at,
+			SamplingMethod samplingMethdod);
+
+	private:
+		static void SamplePixelBlerp(
+			float x, float y,
+			const unsigned char* pixels, int w, int h,
+			unsigned char* r, unsigned char* g, unsigned char* b);
+		static void SamplePixelNearest(
+			float x, float y,
+			const unsigned char* pixels, int w, int h,
+			unsigned char* r, unsigned char* g, unsigned char* b);
+		static float Lerp(float s, float e, float t) {
+			return s + t * (e - s);
+		}
+	};
+
 }
+
 
 /*
 TODO:
