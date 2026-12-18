@@ -11,3 +11,10 @@ flag.png (ai generated image)(chatgpt)
 o_player.png (ai generated image)(chatgpt)
 
 x_player.png (ai generated image)(chatgpt)
+
+
+Girl_with_a_Pearl_Earring.ppm is the modfied version of the public domain image at: https://upload.wikimedia.org/wikipedia/commons/c/ce/Girl_with_a_Pearl_Earring.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original
+licence
+https://commons.wikimedia.org/wiki/File%3AGirl_with_a_Pearl_Earring.jpg?utm_source=chatgpt.com#Licensing
+
+Girl_with_a_Pearl_Earring_Gold_Frame.ppm is the ai modified version of the Girl_with_a_Pearl_Earring.ppm
