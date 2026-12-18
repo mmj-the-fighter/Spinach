@@ -17,6 +17,7 @@ namespace spn
 		void ReserveFloodFillStack(size_t size = 0);
 		void FillAnything();
 		void Clear();
+		void ClearWithColor(unsigned char red, unsigned char green, unsigned char blue);
 		void SetClippingRectangle(int left, int top, int widht, int height);
 		inline bool IsOutsideBounds(int x, int y) {
 			return (x < 0 || x > width - 1 || y < 0 || y > height - 1);

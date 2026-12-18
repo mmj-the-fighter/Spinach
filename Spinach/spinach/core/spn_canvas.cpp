@@ -244,6 +244,16 @@ namespace spn
 		}
 	}
 
+	void Canvas::ClearWithColor(unsigned char red, unsigned char green, unsigned char blue)
+	{
+		for (unsigned int i = 0; i < numOfPixels * 4; i += 4) {
+			pixBuffer[i] = blue;
+			pixBuffer[i + 1] = green;
+			pixBuffer[i + 2] = red;
+			pixBuffer[i + 3] = 255;
+		}
+	}
+
 	//AI generated code
 	void Canvas::DrawVLine(int x, int y0, int y1)
 	{
