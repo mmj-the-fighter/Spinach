@@ -7,6 +7,7 @@
 #include <spn_image.h>
 #include <spn_profiler.h>
 #include "imageproc/imageproc.h"
+#include "spn_image_affine_transformer.h"
 #include "spn_affine_transform.h"
 #define TORADIANS(x)	((x)*0.0174532925f)
 #define TODEGREES(x)	((x)*57.295779513f)
