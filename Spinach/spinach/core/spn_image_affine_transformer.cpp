@@ -175,7 +175,7 @@ namespace spn
 			return false;
 		}
 
-		unsigned char* srcPix = srcCvs->GetPixelBuffer();
+		const unsigned char* srcPix = srcCvs->GetPixelBuffer();
 		unsigned char* dstPix = dstCvs->GetPixelBuffer();
 		int width = srcCvs->GetWidth();
 		int height = srcCvs->GetHeight();
