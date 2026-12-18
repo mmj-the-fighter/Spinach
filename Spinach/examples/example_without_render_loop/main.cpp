@@ -88,7 +88,142 @@ spn::Image* TransformImage(
 }
 
 
-int main(int argc, char* argv[])
+spn::Image* HorizontallyShearImage(
+	spn::Image* img,
+	float shx,
+	spn::Vec2d<float>& origin,
+	spn::SamplingMethod samplingMethod) {
+
+	spn::AffineTransform<float> xform;
+	xform.HorizontalShear(shx);
+
+	spn::Image* destImage =
+		spn::ImageAffineTransformer::MakeDestinationImage(
+			img, origin, xform);
+	spn::ImageAffineTransformer::Transform(
+		img,
+		destImage,
+		origin,
+		xform,
+		samplingMethod);
+	return destImage;
+}
+
+spn::Image* VerticallyShearImage(
+	spn::Image* img,
+	float shy,
+	spn::Vec2d<float>& origin,
+	spn::SamplingMethod samplingMethod) {
+
+	spn::AffineTransform<float> xform;
+	xform.VerticalShear(shy);
+
+	spn::Image* destImage =
+		spn::ImageAffineTransformer::MakeDestinationImage(
+			img, origin, xform);
+	spn::ImageAffineTransformer::Transform(
+		img,
+		destImage,
+		origin,
+		xform,
+		samplingMethod);
+	return destImage;
+}
+
+int testcaseShearing(int argc, char* argv[])
+{
+	spn::Image img;
+	img.CreateFromPpmRaw("../examples/res_for_examples/Girl_with_a_Pearl_Earring_Gold_Frame.ppm");
+
+	spn::Vec2d<float> origin1;
+	spn::Vec2d<float> origin2;
+	spn::Vec2d<float> origin3;
+	spn::Vec2d<float> origin4;
+	/*spn::Image* xformedImage = TransformImage(&img,
+											50, 50,
+											20,
+											1.5,
+											origin,
+										spn::SamplingMethod::BLERP);*/
+	spn::Image* hsiLeft = HorizontallyShearImage(&img,
+		0.1,
+		origin1,
+		spn::SamplingMethod::BLERP);
+
+	spn::Image* hsiRight = HorizontallyShearImage(&img,
+		-0.1,
+		origin2,
+		spn::SamplingMethod::BLERP);
+
+	spn::Image* vsiDown = VerticallyShearImage(&img,
+		0.1,
+		origin3,
+		spn::SamplingMethod::BLERP);
+
+	spn::Image* vsiUp = VerticallyShearImage(&img,
+		-0.1,
+		origin4,
+		spn::SamplingMethod::BLERP);
+
+	spn::SpinachCore sc;
+	if (!sc.Init(1024, 760, "../res/")) {
+		return 1;
+	}
+	spn::Canvas* canvas = sc.GetCanvas();
+	canvas->Clear();
+
+	//1. original
+	canvas->DrawImage(&img, 150, 50);
+	sc.RenderCanvas();
+
+	//wait and clear
+	sc.WaitForEvents();
+	canvas->Clear();
+	sc.RenderCanvas();
+
+	//2. sheared left horiz
+	canvas->DrawImage(hsiLeft, 150 + origin1.x, 50 + origin1.y);
+	sc.RenderCanvas();
+
+	//wait and clear
+	sc.WaitForEvents();
+	canvas->Clear();
+	sc.RenderCanvas();
+
+	//3. sheared right horiz
+	canvas->DrawImage(hsiRight, 150 + origin2.x, 50 + origin2.y);
+	sc.RenderCanvas();
+
+	//wait and clear
+	sc.WaitForEvents();
+	canvas->Clear();
+	sc.RenderCanvas();
+
+	//5. sheared down vert
+	canvas->DrawImage(vsiDown, 150 + origin3.x, 50 + origin2.y);
+	sc.RenderCanvas();
+
+
+	//wait and clear
+	sc.WaitForEvents();
+	canvas->Clear();
+	sc.RenderCanvas();
+
+	//4. sheared up vert
+	canvas->DrawImage(vsiUp, 150 + origin4.x, 50 + origin1.y);
+	sc.RenderCanvas();
+
+	sc.WaitForEvents();
+
+	delete hsiLeft;
+	delete hsiRight;
+	delete vsiDown;
+	delete vsiUp;
+
+	return 0;
+}
+
+int testcaseSRT(int argc, char* argv[])
 {
 	spn::Image img;
 	img.CreateFromPpmRaw("../examples/res_for_examples/Girl_with_a_Pearl_Earring_Gold_Frame.ppm");
@@ -180,7 +315,7 @@ int testImageScale1()
 	return 0;
 }
 
-int test(int argc, char* argv[])
+int main(int argc, char* argv[])
 {
 	spn::Image img;
 
