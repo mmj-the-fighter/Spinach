@@ -14,6 +14,8 @@ namespace spn
 		void Translate(T tx, T ty);
 		void Rotate(T angleInRadians);
 		void Scale(T sfx, T sfy);
+		void HorizontalShear(T shx);
+		void VerticalShear(T shy);
 		void TransformVector(spn::Vec3d<T>& v) const;
 		void PreMultiply(const AffineTransform<T>& t);
 		void PostMultiply(const AffineTransform<T>& t);

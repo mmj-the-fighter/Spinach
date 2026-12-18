@@ -45,6 +45,20 @@ namespace spn
 	}
 
 	template <typename T>
+	void AffineTransform<T>::HorizontalShear(T shx) {
+		m[0] = T(1);  m[1] = shx;   m[2] = T(0);
+		m[3] = T(0);  m[4] = T(1);  m[5] = T(0);
+		m[6] = T(0);  m[7] = T(0);  m[8] = T(1);
+	}
+
+	template <typename T>
+	void AffineTransform<T>::VerticalShear(T shy) {
+		m[0] = T(1);  m[1] = T(0);  m[2] = T(0);
+		m[3] = shy;   m[4] = T(1);  m[5] = T(0);
+		m[6] = T(0);  m[7] = T(0);  m[8] = T(1);
+	}
+
+	template <typename T>
 	void AffineTransform<T>::TransformVector(spn::Vec3d<T>& v) const
 	{
 		T x = v.x;
