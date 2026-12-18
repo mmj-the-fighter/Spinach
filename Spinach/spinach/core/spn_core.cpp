@@ -460,6 +460,7 @@ namespace spn
 #endif
 			SDL_UnlockTexture(texture);
 		}
+		SDL_RenderClear(renderer);
 		SDL_RenderTexture(renderer, texture, NULL, NULL);
 		SDL_RenderPresent(renderer);
 	}
