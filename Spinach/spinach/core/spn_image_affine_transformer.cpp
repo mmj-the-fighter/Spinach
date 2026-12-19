@@ -10,29 +10,29 @@ namespace spn
 
 	Image* ImageAffineTransformer::MakeDestinationImage(
 		Image* srcImage,
-		spn::Vec2d<float>& origin,
+		Vec2d<float>& origin,
 		const AffineTransform<float>& at) {
 		//Find Bounds of the destination image by multiplying M with
 		//four corner points of the source image and finding the bounding box
 		//get source size
-		spn::Canvas* srcCvs = srcImage->GetCanvas();
+		Canvas* srcCvs = srcImage->GetCanvas();
 		float srcWt = srcCvs->GetWidth();
 		float srcHt = srcCvs->GetHeight();
 		//make corners
-		spn::Vec3d<float> lt = { 0.0f, 0.0f, 1.0f };
-		spn::Vec3d<float> rt = { srcWt, 0.0f, 1.0f };
-		spn::Vec3d<float> lb = { 0.0f, srcHt, 1.0f };
-		spn::Vec3d<float> rb = { srcWt, srcHt, 1.0f };
-		spn::Vec3d<float> corners[4] = {lt,rt,lb,rb};
+		Vec3d<float> lt = { 0.0f, 0.0f, 1.0f };
+		Vec3d<float> rt = { srcWt, 0.0f, 1.0f };
+		Vec3d<float> lb = { 0.0f, srcHt, 1.0f };
+		Vec3d<float> rb = { srcWt, srcHt, 1.0f };
+		Vec3d<float> corners[4] = {lt,rt,lb,rb};
 		//transform corners
 		for (int i = 0; i < 4; i++) {
 			at.TransformVector(corners[i]);
 		}
 		//find the bounding box
-		spn::Vec3d min = corners[0];
-		spn::Vec3d max = corners[0];
+		Vec3d min = corners[0];
+		Vec3d max = corners[0];
 		for (int i = 1; i < 4; i++) {
-			spn::Vec3d cur = corners[i];
+			Vec3d cur = corners[i];
 			if (cur.x < min.x) {
 				min.x = cur.x;
 			}
@@ -58,7 +58,7 @@ namespace spn
 		int dstHt = bottom - top;
 
 		//make destination image and return it
-		spn::Image* image = new spn::Image(dstWt, dstHt);
+		Image* image = new Image(dstWt, dstHt);
 		return image;
 	}
 
@@ -138,7 +138,7 @@ namespace spn
 
 	bool ImageAffineTransformer::Transform(Image* srcImage,
 		Image* destImage,
-		spn::Vec2d<float>& origin,
+		Vec2d<float>& origin,
 		AffineTransform<float>& at,
 		SamplingMethod samplingMethod) 
 	{
@@ -166,8 +166,8 @@ namespace spn
 			break;
 		}
 
-		spn::Canvas* srcCvs = srcImage->GetCanvas();
-		spn::Canvas* dstCvs = destImage->GetCanvas();
+		Canvas* srcCvs = srcImage->GetCanvas();
+		Canvas* dstCvs = destImage->GetCanvas();
 
 		int target_width = dstCvs->GetWidth();
 		int target_height = dstCvs->GetHeight();
@@ -188,7 +188,7 @@ namespace spn
 	
 		for (int y_d = 0; y_d < target_height; y_d++) {
 			for (int x_d = 0; x_d < target_width; x_d++) {
-				spn::Vec3d<float> p = {
+				Vec3d<float> p = {
 					static_cast<float>(x_d),
 					static_cast<float>(y_d),
 					1.0f
@@ -212,4 +212,103 @@ namespace spn
 		}
 		return true;
 	}
+
+	Image* ImageAffineTransformer::ApplyTransform(
+		Image* img,
+		AffineTransform<float>& xform,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod
+	) {
+		if (!xform.IsInvertible()) {
+			return nullptr;
+		}
+		Image* destImage =
+			ImageAffineTransformer::MakeDestinationImage(
+				img, origin, xform);
+		ImageAffineTransformer::Transform(
+			img,
+			destImage,
+			origin,
+			xform,
+			samplingMethod);
+		return destImage;
+	}
+
+	Image* ImageAffineTransformer::ApplySRT(
+		Image* img,
+		float tx, float ty,
+		float angle, float scaleFactor,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod) {
+
+		AffineTransform<float> trans;
+		trans.Translate(tx, ty);
+
+		AffineTransform<float> rot;
+		rot.Rotate(ToRadians(angle));
+
+		AffineTransform<float> scale;
+		scale.Scale(scaleFactor, scaleFactor);
+
+		AffineTransform<float> xform;
+		xform = trans;
+		xform.PostMultiply(rot);
+		xform.PostMultiply(scale);
+		return ApplyTransform(img, xform, origin, samplingMethod);
+	}
+
+	Image* ImageAffineTransformer::ApplyScale(
+		Image* img,
+		float scaleFactor,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod
+	) {
+		AffineTransform<float> xform;
+		xform.Scale(scaleFactor, scaleFactor);
+		return ApplyTransform(img, xform, origin, samplingMethod);
+	}
+
+	Image* ImageAffineTransformer::ApplyRotation(
+		Image* img,
+		float angle,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod
+	) {
+		AffineTransform<float> xform;
+		xform.Rotate(ToRadians(angle));
+		return ApplyTransform(img, xform, origin, samplingMethod);
+	}
+
+	Image* ImageAffineTransformer::ApplyTranslation(
+		Image* img,
+		float tx, float ty,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod
+	) {
+		AffineTransform<float> xform;
+		xform.Translate(tx, ty);
+		return ApplyTransform(img, xform, origin, samplingMethod);
+	}
+
+	Image* ImageAffineTransformer::ApplyHorizontalShear(
+		Image* img,
+		float shx,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod) {
+
+		AffineTransform<float> xform;
+		xform.HorizontalShear(shx);
+		return ApplyTransform(img, xform, origin, samplingMethod);
+	}
+
+	Image* ImageAffineTransformer::ApplyVerticalShear(
+		Image* img,
+		float shy,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod) {
+		AffineTransform<float> xform;
+		xform.HorizontalShear(shy);
+		return ApplyTransform(img, xform, origin, samplingMethod);
+	}
+
 }
