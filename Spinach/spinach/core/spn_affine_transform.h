@@ -10,12 +10,29 @@ namespace spn
 	{
 	public:
 		AffineTransform();
-		void Identity();
-		void Translate(T tx, T ty);
-		void Rotate(T angleInRadians);
-		void Scale(T sfx, T sfy);
-		void HorizontalShear(T shx);
-		void VerticalShear(T shy);
+		//Methods to set transformations
+		void SetIdentity();
+		void SetTranslation(T tx, T ty);
+		void SetRotation(T angleInRadians);
+		void SetScale(T sfx, T sfy);
+		void SetHorizontalShear(T shx);
+		void SetVerticalShear(T shy);
+
+		//For chaining
+		//Post multiply transformations
+		AffineTransform<T>& ThenTranslate(T tx, T ty);
+		AffineTransform<T>& ThenRotate(T angleInRadians);
+		AffineTransform<T>& ThenScale(T sfx, T sfy);
+		AffineTransform<T>& ThenHorizontalShear(T shx);
+		AffineTransform<T>& ThenVerticalShear(T shy);
+
+		//Pre multiply transformations
+		AffineTransform<T>& BeforeTranslate(T tx, T ty);
+		AffineTransform<T>& BeforeRotate(T angleInRadians);
+		AffineTransform<T>& BeforeScale(T sfx, T sfy);
+		AffineTransform<T>& BeforeHorizontalShear(T shx);
+		AffineTransform<T>& BeforeVerticalShear(T shy);
+
 		void TransformVector(spn::Vec3d<T>& v) const;
 		void PreMultiply(const AffineTransform<T>& t);
 		void PostMultiply(const AffineTransform<T>& t);
@@ -23,6 +40,9 @@ namespace spn
 		bool Invert();
 		AffineTransform<T>& operator*=(const AffineTransform<T>& rhsTransform);
 		AffineTransform<T>& operator=(const AffineTransform<T>& rhs);
+		AffineTransform<T>& Reset();
+
+
 		
 		const T* Data() const;
 		T Determinant() const;

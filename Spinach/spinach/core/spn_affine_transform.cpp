@@ -10,25 +10,25 @@ namespace spn
 	template <typename T>
 	AffineTransform<T>::AffineTransform()
 	{
-		Identity();
+		SetIdentity();
 	}
 
 	template <typename T>
-	void AffineTransform<T>::Identity() {
+	void AffineTransform<T>::SetIdentity() {
 		m[0] = T(1); 	m[1] = T(0); 	m[2] = T(0);
 		m[3] = T(0); 	m[4] = T(1);	m[5] = T(0);
 		m[6] = T(0); 	m[7] = T(0); 	m[8] = T(1);
 	}
 	
 	template <typename T>
-	void AffineTransform<T>::Translate(T tx, T ty) {
+	void AffineTransform<T>::SetTranslation(T tx, T ty) {
 		m[0] = T(1); 	m[1] = T(0); 	m[2] = tx;
 		m[3] = T(0); 	m[4] = T(1);	m[5] = ty;
 		m[6] = T(0); 	m[7] = T(0); 	m[8] = T(1);
 	}
 	
 	template <typename T>
-	void AffineTransform<T>::Rotate(T angleInRadians) {
+	void AffineTransform<T>::SetRotation(T angleInRadians) {
 		T c = cos(angleInRadians);
 		T s = sin(angleInRadians);
 		
@@ -38,25 +38,110 @@ namespace spn
 	}
 	
 	template <typename T>
-	void AffineTransform<T>::Scale(T sfx, T sfy) {
+	void AffineTransform<T>::SetScale(T sfx, T sfy) {
 		m[0] = sfx; 	m[1] = T(0); 	m[2] = T(0);
 		m[3] = T(0); 	m[4] = sfy;	m[5] = T(0);
 		m[6] = T(0); 	m[7] = T(0); 	m[8] = T(1);
 	}
 
 	template <typename T>
-	void AffineTransform<T>::HorizontalShear(T shx) {
+	void AffineTransform<T>::SetHorizontalShear(T shx) {
 		m[0] = T(1);  m[1] = shx;   m[2] = T(0);
 		m[3] = T(0);  m[4] = T(1);  m[5] = T(0);
 		m[6] = T(0);  m[7] = T(0);  m[8] = T(1);
 	}
 
 	template <typename T>
-	void AffineTransform<T>::VerticalShear(T shy) {
+	void AffineTransform<T>::SetVerticalShear(T shy) {
 		m[0] = T(1);  m[1] = T(0);  m[2] = T(0);
 		m[3] = shy;   m[4] = T(1);  m[5] = T(0);
 		m[6] = T(0);  m[7] = T(0);  m[8] = T(1);
 	}
+
+	//For chaining
+	//Post multiply transformation
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::ThenTranslate(T tx, T ty) {
+		AffineTransform<T> transform;
+		transform.SetTranslation(tx, ty);
+		PostMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::ThenRotate(T angleInRadians) {
+		AffineTransform<T> transform;
+		transform.SetRotation(angleInRadians);
+		PostMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::ThenScale(T sfx, T sfy) {
+		AffineTransform<T> transform;
+		transform.SetScale(sfx, sfy);
+		PostMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::ThenHorizontalShear(T shx) {
+		AffineTransform<T> transform;
+		transform.SetHorizontalShear(shx);
+		PostMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::ThenVerticalShear(T shy) {
+		AffineTransform<T> transform;
+		transform.SetVerticalShear(shy);
+		PostMultiply(transform);
+		return *this;
+	}
+
+	//For chaining:
+	//Pre multiply transformations
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::BeforeTranslate(T tx, T ty) {
+		AffineTransform<T> transform;
+		transform.SetTranslation(tx, ty);
+		PreMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::BeforeRotate(T angleInRadians) {
+		AffineTransform<T> transform;
+		transform.SetRotation(angleInRadians);
+		PreMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::BeforeScale(T sfx, T sfy) {
+		AffineTransform<T> transform;
+		transform.SetScale(sfx, sfy);
+		PreMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::BeforeHorizontalShear(T shx) {
+		AffineTransform<T> transform;
+		transform.SetHorizontalShear(shx);
+		PreMultiply(transform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::BeforeVerticalShear(T shy) {
+		AffineTransform<T> transform;
+		transform.SetVerticalShear(shy);
+		PreMultiply(transform);
+		return *this;
+	}
+
 
 	template <typename T>
 	void AffineTransform<T>::TransformVector(spn::Vec3d<T>& v) const
@@ -174,6 +259,13 @@ namespace spn
 	AffineTransform<T>::operator*=(const AffineTransform<T>& rhsTransform)
 	{
 		PostMultiply(rhsTransform);
+		return *this;
+	}
+
+	template <typename T>
+	AffineTransform<T>& AffineTransform<T>::Reset()
+	{
+		SetIdentity();
 		return *this;
 	}
 
