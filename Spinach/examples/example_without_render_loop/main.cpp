@@ -9,8 +9,6 @@
 #include "imageproc/imageproc.h"
 #include "spn_image_affine_transformer.h"
 #include "spn_affine_transform.h"
-#define TORADIANS(x)	((x)*0.0174532925f)
-#define TODEGREES(x)	((x)*57.295779513f)
 
 
 struct vec2
@@ -54,81 +52,7 @@ void Sierpinski(spn::Canvas* canvas, vec2 points[3], int iterations) {
 	}
 }
 
-spn::Image* TransformImage(
-	spn::Image* img, 
-	float tx, float ty,
-	float angle, float scaleFactor,
-	spn::Vec2d<float>& origin,
-	spn::SamplingMethod samplingMethod) { 
-	
-	spn::AffineTransform<float> trans;
-	trans.Translate(tx, ty);
-	
-	spn::AffineTransform<float> rot;
-	rot.Rotate(TORADIANS(angle));
-	
-	spn::AffineTransform<float> scale;
-	scale.Scale(scaleFactor, scaleFactor);
 
-	spn::AffineTransform<float> xform;
-	xform = trans;
-	xform.PostMultiply(rot);
-	xform.PostMultiply(scale);
-
-	spn::Image* destImage =
-		spn::ImageAffineTransformer::MakeDestinationImage(
-			img, origin, xform);
-	spn::ImageAffineTransformer::Transform(
-		img,
-		destImage,
-		origin,
-		xform,
-		samplingMethod);
-	return destImage;
-}
-
-
-spn::Image* HorizontallyShearImage(
-	spn::Image* img,
-	float shx,
-	spn::Vec2d<float>& origin,
-	spn::SamplingMethod samplingMethod) {
-
-	spn::AffineTransform<float> xform;
-	xform.HorizontalShear(shx);
-
-	spn::Image* destImage =
-		spn::ImageAffineTransformer::MakeDestinationImage(
-			img, origin, xform);
-	spn::ImageAffineTransformer::Transform(
-		img,
-		destImage,
-		origin,
-		xform,
-		samplingMethod);
-	return destImage;
-}
-
-spn::Image* VerticallyShearImage(
-	spn::Image* img,
-	float shy,
-	spn::Vec2d<float>& origin,
-	spn::SamplingMethod samplingMethod) {
-
-	spn::AffineTransform<float> xform;
-	xform.VerticalShear(shy);
-
-	spn::Image* destImage =
-		spn::ImageAffineTransformer::MakeDestinationImage(
-			img, origin, xform);
-	spn::ImageAffineTransformer::Transform(
-		img,
-		destImage,
-		origin,
-		xform,
-		samplingMethod);
-	return destImage;
-}
 
 int testcaseShearing(int argc, char* argv[])
 {
@@ -139,28 +63,22 @@ int testcaseShearing(int argc, char* argv[])
 	spn::Vec2d<float> origin2;
 	spn::Vec2d<float> origin3;
 	spn::Vec2d<float> origin4;
-	/*spn::Image* xformedImage = TransformImage(&img,
-											50, 50,
-											20,
-											1.5,
-											origin,
-										spn::SamplingMethod::BLERP);*/
-	spn::Image* hsiLeft = HorizontallyShearImage(&img,
+	spn::Image* hsiLeft = spn::ImageAffineTransformer::ApplyHorizontalShear(&img,
 		0.1,
 		origin1,
 		spn::SamplingMethod::BLERP);
 
-	spn::Image* hsiRight = HorizontallyShearImage(&img,
+	spn::Image* hsiRight = spn::ImageAffineTransformer::ApplyHorizontalShear(&img,
 		-0.1,
 		origin2,
 		spn::SamplingMethod::BLERP);
 
-	spn::Image* vsiDown = VerticallyShearImage(&img,
+	spn::Image* vsiDown = spn::ImageAffineTransformer::ApplyHorizontalShear(&img,
 		0.1,
 		origin3,
 		spn::SamplingMethod::BLERP);
 
-	spn::Image* vsiUp = VerticallyShearImage(&img,
+	spn::Image* vsiUp = spn::ImageAffineTransformer::ApplyHorizontalShear(&img,
 		-0.1,
 		origin4,
 		spn::SamplingMethod::BLERP);
@@ -223,13 +141,42 @@ int testcaseShearing(int argc, char* argv[])
 	return 0;
 }
 
-int testcaseSRT(int argc, char* argv[])
+spn::Image* ApplyCustomTransform(
+	spn::Image* img,
+	float shearx,
+	float tx, float ty,
+	float angle, float scaleFactor,
+	spn::Vec2d<float>& origin,
+	spn::SamplingMethod samplingMethod) {
+
+	spn::AffineTransform<float> trans;
+	trans.Translate(tx, ty);
+
+	spn::AffineTransform<float> rot;
+	rot.Rotate(spn::ToRadians(angle));
+
+	spn::AffineTransform<float> scale;
+	scale.Scale(scaleFactor, scaleFactor);
+
+	spn::AffineTransform<float> shear;
+	shear.HorizontalShear(shearx);
+
+	spn::AffineTransform<float> xform;
+	xform = trans;
+	xform.PostMultiply(rot);
+	xform.PostMultiply(shear);
+	xform.PostMultiply(scale);
+	return spn::ImageAffineTransformer::ApplyTransform(img, xform, origin, samplingMethod);
+}
+
+int imagetransformalltests(int argc, char* argv[])
 {
 	spn::Image img;
 	img.CreateFromPpmRaw("../examples/res_for_examples/Girl_with_a_Pearl_Earring_Gold_Frame.ppm");
 	
 	spn::Vec2d<float> origin;
-	spn::Image* xformedImage = TransformImage(&img, 
+	spn::Image* xformedImage = ApplyCustomTransform(& img,
+											0.1,
 											50, 50, 
 											20, 
 											1.5, 
