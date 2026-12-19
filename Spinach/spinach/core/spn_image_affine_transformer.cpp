@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstring>
 #include "spn_image_affine_transformer.h"
 #include "spn_canvas.h"
 
@@ -144,7 +145,7 @@ namespace spn
 	{
 		AffineTransform<float> m = at;
 		AffineTransform<float> b;
-		b.Translate(-origin.x, -origin.y);
+		b.SetTranslation(-origin.x, -origin.y);
 		m.PreMultiply(b);
 		bool res = m.Invert();
 		if (!res) {
@@ -225,12 +226,11 @@ namespace spn
 		Image* destImage =
 			ImageAffineTransformer::MakeDestinationImage(
 				img, origin, xform);
-		ImageAffineTransformer::Transform(
-			img,
-			destImage,
-			origin,
-			xform,
-			samplingMethod);
+		if (!Transform(img, destImage, origin, xform, samplingMethod))
+		{
+			delete destImage;
+			return nullptr;
+		}
 		return destImage;
 	}
 
@@ -239,21 +239,15 @@ namespace spn
 		float tx, float ty,
 		float angle, float scaleFactor,
 		Vec2d<float>& origin,
-		SamplingMethod samplingMethod) {
-
-		AffineTransform<float> trans;
-		trans.Translate(tx, ty);
-
-		AffineTransform<float> rot;
-		rot.Rotate(ToRadians(angle));
-
-		AffineTransform<float> scale;
-		scale.Scale(scaleFactor, scaleFactor);
-
+		SamplingMethod samplingMethod)
+	{
 		AffineTransform<float> xform;
-		xform = trans;
-		xform.PostMultiply(rot);
-		xform.PostMultiply(scale);
+		
+		xform
+			.ThenTranslate(tx, ty)
+			.ThenRotate(ToRadians(angle))
+			.ThenScale(scaleFactor, scaleFactor);
+
 		return ApplyTransform(img, xform, origin, samplingMethod);
 	}
 
@@ -264,7 +258,7 @@ namespace spn
 		SamplingMethod samplingMethod
 	) {
 		AffineTransform<float> xform;
-		xform.Scale(scaleFactor, scaleFactor);
+		xform.SetScale(scaleFactor, scaleFactor);
 		return ApplyTransform(img, xform, origin, samplingMethod);
 	}
 
@@ -275,7 +269,7 @@ namespace spn
 		SamplingMethod samplingMethod
 	) {
 		AffineTransform<float> xform;
-		xform.Rotate(ToRadians(angle));
+		xform.SetRotation(ToRadians(angle));
 		return ApplyTransform(img, xform, origin, samplingMethod);
 	}
 
@@ -286,7 +280,7 @@ namespace spn
 		SamplingMethod samplingMethod
 	) {
 		AffineTransform<float> xform;
-		xform.Translate(tx, ty);
+		xform.SetTranslation(tx, ty);
 		return ApplyTransform(img, xform, origin, samplingMethod);
 	}
 
@@ -297,7 +291,7 @@ namespace spn
 		SamplingMethod samplingMethod) {
 
 		AffineTransform<float> xform;
-		xform.HorizontalShear(shx);
+		xform.SetHorizontalShear(shx);
 		return ApplyTransform(img, xform, origin, samplingMethod);
 	}
 
@@ -307,7 +301,7 @@ namespace spn
 		Vec2d<float>& origin,
 		SamplingMethod samplingMethod) {
 		AffineTransform<float> xform;
-		xform.HorizontalShear(shy);
+		xform.SetVerticalShear(shy);
 		return ApplyTransform(img, xform, origin, samplingMethod);
 	}
 
