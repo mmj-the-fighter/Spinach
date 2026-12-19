@@ -73,12 +73,12 @@ int testcaseShearing(int argc, char* argv[])
 		origin2,
 		spn::SamplingMethod::BLERP);
 
-	spn::Image* vsiDown = spn::ImageAffineTransformer::ApplyHorizontalShear(&img,
+	spn::Image* vsiDown = spn::ImageAffineTransformer::ApplyVerticalShear(&img,
 		0.1,
 		origin3,
 		spn::SamplingMethod::BLERP);
 
-	spn::Image* vsiUp = spn::ImageAffineTransformer::ApplyHorizontalShear(&img,
+	spn::Image* vsiUp = spn::ImageAffineTransformer::ApplyVerticalShear(&img,
 		-0.1,
 		origin4,
 		spn::SamplingMethod::BLERP);
@@ -149,23 +149,13 @@ spn::Image* ApplyCustomTransform(
 	spn::Vec2d<float>& origin,
 	spn::SamplingMethod samplingMethod) {
 
-	spn::AffineTransform<float> trans;
-	trans.Translate(tx, ty);
-
-	spn::AffineTransform<float> rot;
-	rot.Rotate(spn::ToRadians(angle));
-
-	spn::AffineTransform<float> scale;
-	scale.Scale(scaleFactor, scaleFactor);
-
-	spn::AffineTransform<float> shear;
-	shear.HorizontalShear(shearx);
-
 	spn::AffineTransform<float> xform;
-	xform = trans;
-	xform.PostMultiply(rot);
-	xform.PostMultiply(shear);
-	xform.PostMultiply(scale);
+	xform
+		.ThenTranslate(tx, ty)
+		.ThenRotate(spn::ToRadians(angle))
+		.ThenHorizontalShear(shearx)
+		.ThenScale(scaleFactor,scaleFactor);
+	
 	return spn::ImageAffineTransformer::ApplyTransform(img, xform, origin, samplingMethod);
 }
 
@@ -262,7 +252,7 @@ int testImageScale1()
 	return 0;
 }
 
-int main(int argc, char* argv[])
+int main1(int argc, char* argv[])
 {
 	spn::Image img;
 
