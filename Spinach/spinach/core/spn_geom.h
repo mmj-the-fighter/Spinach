@@ -107,6 +107,16 @@ namespace spn
     {
         return a.x * b.x + a.y * b.y;
     }
+    
+    template<typename T>
+    inline static constexpr T ToRadians(T v) {
+        return v * static_cast<T>(0.0174532925);
+    }
+
+    template<typename T>
+    inline static constexpr T ToDegrees(T v) {
+        return v * static_cast<T>(57.295779513);
+    }
 }
 
 #endif
