@@ -273,6 +273,20 @@ namespace spn
 		return ApplyTransform(img, xform, origin, samplingMethod);
 	}
 
+	Image* ImageAffineTransformer::ApplyPivotRotation(
+		Image* img,
+		float angle,
+		Vec2d<float>& pivot,
+		Vec2d<float>& origin,
+		SamplingMethod samplingMethod
+	) {
+		AffineTransform<float> xform;
+		xform.ThenTranslate(pivot.x, pivot.y);
+		xform.ThenRotate(ToRadians(angle));
+		xform.ThenTranslate(-pivot.x, -pivot.y);
+		return ApplyTransform(img, xform, origin, samplingMethod);
+	}
+
 	Image* ImageAffineTransformer::ApplyTranslation(
 		Image* img,
 		float tx, float ty,

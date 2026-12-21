@@ -51,6 +51,14 @@ namespace spn {
 			SamplingMethod samplingMethod
 		);
 
+		static Image* ApplyPivotRotation(
+			Image* img,
+			float angle,
+			Vec2d<float>& pivot,
+			Vec2d<float>& origin,
+			SamplingMethod samplingMethod
+		);
+
 		static Image* ApplyTranslation(
 			Image* img,
 			float tx, float ty,
