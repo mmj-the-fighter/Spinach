@@ -11,26 +11,58 @@
 namespace spn 
 {
 	Canvas::Canvas(unsigned int aWidth, unsigned int aHeight)
-		:
-		width(aWidth), height(aHeight), 
-		lastFrameTime(0.0f), 
+		: tgX(0.0f),
+		tgY(0.0f),
+		tgAngle(0.0f),
+
+		floodFillStack(),
+		clipRect(),
 		font(nullptr),
-		primaryColorR(255), primaryColorG(255), primaryColorB(255),
-		originalPrimaryColorR(255), originalPrimaryColorG(255), originalPrimaryColorB(255),
-		clearColorR(0), clearColorG(0), clearColorB(0), 
-		originalClearColorR(0), originalClearColorG(0), originalClearColorB(0), 
+		pixBuffer(nullptr),
+
+		width(aWidth),
+		height(aHeight),
+		channels(4),
+		pitch(static_cast<size_t>(aWidth) * 4),
+		numOfPixels(static_cast<size_t>(aWidth)* aHeight),
+		pixelDataLength(numOfPixels* channels),
+
+		aspectRatio(aHeight != 0
+			? static_cast<float>(aWidth) / static_cast<float>(aHeight)
+			: 0.0f),
+
+		lastFrameTime(0.0f),
+
+		primaryColorR(255),
+		primaryColorG(255),
+		primaryColorB(255),
+
+		clearColorR(0),
+		clearColorG(0),
+		clearColorB(0),
+
+		strokeRadius(1.0f),
+		strokeRadiusSquared(1.0f),
 		isAlphaBlendingEnabled(false),
-		strokeRadius(1),
-		strokeRadiusSquared(1),
-		tgX(0),tgY(0),tgAngle(0)
+
+		originalPrimaryColorR(255),
+		originalPrimaryColorG(255),
+		originalPrimaryColorB(255),
+
+		originalClearColorR(0),
+		originalClearColorG(0),
+		originalClearColorB(0)
 	{
-		channels = 4;
-		pitch = width * 4;
-		aspectRatio = static_cast<float>(width) / static_cast<float>(height);
-		numOfPixels = aWidth * aHeight;
-		pixelDataLength = numOfPixels * 4;
-		pixBuffer = new unsigned char[pixelDataLength];
-		clipRect.left = clipRect.top = 0;
+		if (numOfPixels > std::numeric_limits<size_t>::max() / channels) {
+			throw std::length_error("Canvas buffer size overflow");
+		}
+
+		if (pixelDataLength > 0) {
+			pixBuffer = new unsigned char[pixelDataLength]();
+		}
+
+		clipRect.left = 0;
+		clipRect.top = 0;
 		clipRect.width = aWidth;
 		clipRect.height = aHeight;
 	}
