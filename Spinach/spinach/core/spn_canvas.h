@@ -20,11 +20,15 @@ namespace spn
 		void ClearWithColor(unsigned char red, unsigned char green, unsigned char blue);
 		void SetClippingRectangle(int left, int top, int widht, int height);
 		inline bool IsOutsideBounds(int x, int y) {
-			return (x < 0 || x > width - 1 || y < 0 || y > height - 1);
+			return x < 0 || y < 0 ||
+				static_cast<unsigned int>(x) >= width ||
+				static_cast<unsigned int>(y) >= height;
 		}
 
 		inline bool IsInsideBounds(int x, int y) {
-			return (x >= 0 && x < width && y >= 0 && y < height);
+			return x >= 0 && y >= 0 &&
+				static_cast<unsigned int>(x) < width &&
+				static_cast<unsigned int>(y) < height;
 		}
 		void DrawLine(int x0, int y0, int x1, int y1);
 		void DrawDashedLine(int x0, int y0, int x1, int y1);
@@ -38,17 +42,21 @@ namespace spn
 		}
 		void DrawDot(int x, int y);
 		void DrawStroke(int x0, int y0, int x1, int y1);
+
+		inline int ClampCoordinate(int value, unsigned int limit) {
+			if (value < 0) return 0;
+			if (static_cast<unsigned int>(value) >= limit)
+				return static_cast<int>(limit - 1);
+			return value;
+		}
 		
 		inline void ClipLineNaive(int& x0, int& y0, int& x1, int& y1) {
-			if (x0 < 0) x0 = 0;
-			if (x0 >= width) x0 = width - 1;
-			if (y0 < 0) y0 = 0;
-			if (y0 >= height) y0 = height - 1;
-			if (x1 < 0) x1 = 0;
-			if (x1 >= width) x1 = width - 1;
-			if (y1 < 0) y1 = 0;
-			if (y1 >= height) y1 = height - 1;
+			x0 = ClampCoordinate(x0, width);
+			y0 = ClampCoordinate(y0, height);
+			x1 = ClampCoordinate(x1, width);
+			y1 = ClampCoordinate(y1, height);
 		}
+
 		void DrawRectangle(int left, int top, int right, int bottom);
 		void DrawDashedRectangle(int left, int top, int right, int bottom);
 		void DrawFilledRectangle(int left, int top, int right, int bottom);
@@ -97,7 +105,9 @@ namespace spn
 			*dstLoc = 255;
 		}
 		inline void SetPixelWithPrimaryColor(int x, int y) {
-			if (x < 0 || x > width - 1 || y < 0 || y > height - 1) {
+			if (x < 0 || y < 0 ||
+				static_cast<unsigned int>(x) >= width ||
+				static_cast<unsigned int>(y) >= height) {
 				return;
 			}
 			unsigned char* dstLoc = pixBuffer + pitch * y + x * channels;
