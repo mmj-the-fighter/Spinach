@@ -87,25 +87,29 @@ namespace spn
 		unsigned char* maskB
 	)
 	{
+		//Define Rectangle : A
 		int aWidth = maskAWidth;
 		int aHeight = maskAHeight;
 		int a1x = aLeft;
-		int a2x = aLeft + maskAWidth;
+		int a2x = aLeft + aWidth;
 		int a1y = aTop;
-		int a2y = aTop + maskAHeight;
+		int a2y = aTop + aHeight;
 	
+		//Define Rectangle : B
 		int bWidth = maskBWidth;
 		int bHeight = maskBHeight;
 		int b1x = bLeft;
-		int b2x = bLeft + maskBWidth;
+		int b2x = bLeft + bWidth;
 		int b1y = bTop;
-		int b2y = bTop + maskBHeight;
+		int b2y = bTop + bHeight;
 
+		//If they geometrically don't collide return false
 		if (!CheckCollision(a1x, a1y, a2x, a2y, b1x, b1y, b2x, b2y)){
 			return false;
 		}
 		
-		/*intersect */
+		// If they geoemetrically collide,
+		// calculate the intersection 
 		int p1x = a1x;
 		int p1y = a1y;
 		int p2x = a2x;
@@ -122,12 +126,15 @@ namespace spn
 		int p6x = std::min(p2x, p4x);
 		int p6y = std::min(p2y, p4y);
 		
-		/*clip */
+		// Calculate the rectangular part of A 
+		// reside in the intersection
 		int asx = p5x - p1x;
 		int asy = p5y - p1y;
 		int atw = abs(p5x - p6x);
 		int ath = abs(p5y - p6y);
 
+		// Calculate the rectangular part of B 
+		// reside in the intersection
 		int bsx = p5x - p3x;
 		int bsy = p5y - p3y;
 		int btw = abs(p5x - p6x);
@@ -138,6 +145,9 @@ namespace spn
 		unsigned char* aloc;
 		unsigned char* bloc;
 
+		// Iterate all pixels in the intersection rectangle
+		// and if maskA's pixel and maskB's pixel is opaque, 
+		// then there is pixel level collision: immediately return true
 		for (dy = 0; dy < ath; ++dy)
 		{
 			for (dx = 0; dx < atw; ++dx)
@@ -151,6 +161,8 @@ namespace spn
 				}
 			}
 		}
+
+		//no pixel level collision detected
 		return false;
 	}
 }
