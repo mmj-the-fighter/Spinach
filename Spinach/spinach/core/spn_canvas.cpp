@@ -163,7 +163,7 @@ namespace spn
 		while (!floodFillStack.empty()) {
 			spn::Vec2d<int> t = floodFillStack.back();
 			floodFillStack.pop_back();
-			if (t.x < 0 || t.x >= width || t.y < 0 || t.y >= height) {
+			if (IsOutsideBounds(t.x, t.y)) {
 				continue;
 			}
 			unsigned char* loc = pixBuffer + pitch * t.y + t.x * channels;
@@ -188,7 +188,7 @@ namespace spn
 		unsigned int targetColor,
 		unsigned int replacementColor
 	) {
-		if (x < 0 || x >= width || y < 0 || y >= height) {
+		if (IsOutsideBounds(x, y)) {
 			return;
 		}
 		unsigned char tr = (unsigned char)((targetColor >> 16) & 0xFF);
@@ -215,9 +215,9 @@ namespace spn
 
 	void Canvas::FlipHorizontally() 
 	{
-		for (int y = 0; y < height; ++y)
+		for (unsigned int y = 0; y < height; ++y)
 		{
-			for (int x = 0; x < width/2; ++x)
+			for (unsigned int x = 0; x < width/2; ++x)
 			{
 				unsigned char* aLoc = pixBuffer + pitch * y + x * channels;
 				unsigned char* bLoc = pixBuffer + pitch * y + (width-1-x) * channels;
@@ -243,9 +243,9 @@ namespace spn
 	void Canvas::FlipVertically() 
 	{
 		
-		for (int x = 0; x < width; ++x)
+		for (unsigned int x = 0; x < width; ++x)
 		{
-			for (int y = 0; y < height/2; ++y)
+			for (unsigned int y = 0; y < height/2; ++y)
 			{
 				unsigned char* aLoc = pixBuffer + pitch * y + x * channels;
 				unsigned char* bLoc = pixBuffer + pitch * (height-1-y) + x * channels;
@@ -291,7 +291,7 @@ namespace spn
 	//AI generated code
 	void Canvas::DrawVLine(int x, int y0, int y1)
 	{
-		if (x < 0 || x >= width) {
+		if (x < 0 || static_cast<unsigned int>(x) >= width) {
 			return;
 		}
 			
@@ -303,8 +303,8 @@ namespace spn
 			y0 = 0;
 		}
 			
-		if (y1 >= height) {
-			y1 = height - 1;
+		if (static_cast<unsigned int>(y1) >= height) {
+			y1 = static_cast<int>(height) - 1;
 		}
 		
 		unsigned char* loc = pixBuffer + y0 * pitch + x * 4;
@@ -321,7 +321,7 @@ namespace spn
 	//AI generated code
 	void Canvas::DrawHLine(int y, int x0, int x1)
 	{
-		if (y < 0 || y >= height) {
+		if (y < 0 || static_cast<unsigned int>(y) >= height) {
 			return;
 		}
 
@@ -333,8 +333,8 @@ namespace spn
 			x0 = 0;
 		}
 
-		if (x1 >= width) {
-			x1 = width - 1;
+		if (static_cast<unsigned int>(x1) >= width) {
+			x1 = static_cast<int>(width) - 1;
 		}
 
 		unsigned char* loc = pixBuffer + y * pitch + x0 * 4;
@@ -434,10 +434,7 @@ namespace spn
 		float dashonDist = dashon * segmentDistance;
 		float distanceCovered = 0;
 
-		if (x0 < 0 || x0 > width - 1 || y0 < 0 || y0 > height - 1) {
-			return;
-		}
-		if (x1 < 0 || x1 > width - 1 || y1 < 0 || y1 > height - 1) {
+		if (IsOutsideBounds(x0, y0) || IsOutsideBounds(x1, y1)) {
 			return;
 		}
 
@@ -522,7 +519,7 @@ namespace spn
 		{
 			for (int xx = x - strokeRadius; xx <= x + strokeRadius; ++xx)
 			{
-				if (xx < 0 || xx > width - 1 || yy < 0 || yy > height - 1) {
+				if (IsOutsideBounds(xx, yy)) {
 					continue;
 				}
 				int dx = xx - x;
@@ -604,7 +601,7 @@ namespace spn
 			{
 				for (int xx = ix - strokeRadius; xx <= ix + strokeRadius; ++xx)
 				{
-					if (xx < 0 || xx > width - 1 || yy < 0 || yy > height - 1) {
+					if (IsOutsideBounds(xx, yy)) {
 						continue;
 					}
 					int dx = xx - ix;
@@ -625,7 +622,8 @@ namespace spn
 		}
 	}
 	void Canvas::DrawDashedRectangle(int left, int top, int right, int bottom) {
-		if (left < 0 || right > width - 1 || top < 0 || bottom > height - 1) {
+		if (IsOutsideBounds(left, top) ||
+			IsOutsideBounds(right, bottom)) {
 			return;
 		}
 		DrawDashedHLine(top, left, right);
@@ -653,34 +651,41 @@ namespace spn
 		unsigned char* loc;
 		int x, y;
 
-		//clip points
-		//left
-		if (left >= width) {
-			left = width - 1;
+		if (width == 0 || height == 0) {
+			return;
 		}
-		else if (left < 0) {
+
+		//clip points
+		// Left
+		if (left < 0) {
 			left = 0;
 		}
-		//right
-		if (right >= width) {
-			right = width - 1;
+		else if (static_cast<unsigned int>(left) >= width) {
+			left = static_cast<int>(width) - 1;
 		}
-		else if (right < 0) {
+
+		// Right
+		if (right < 0) {
 			right = 0;
 		}
-		//top
-		if (top >= height) {
-			top = height - 1;
+		else if (static_cast<unsigned int>(right) >= width) {
+			right = static_cast<int>(width) - 1;
 		}
-		else if (top < 0) {
+
+		// Top
+		if (top < 0) {
 			top = 0;
 		}
-		//bottom
-		if (bottom >= height) {
-			bottom = height - 1;
+		else if (static_cast<unsigned int>(top) >= height) {
+			top = static_cast<int>(height) - 1;
 		}
-		else if (bottom < 0) {
+
+		// Bottom
+		if (bottom < 0) {
 			bottom = 0;
+		}
+		else if (static_cast<unsigned int>(bottom) >= height) {
+			bottom = static_cast<int>(height) - 1;
 		}
 
 		for (y = top; y <= bottom; ++y)
@@ -911,8 +916,8 @@ namespace spn
 
 	void Canvas::SetAlpha(float alpha) {
 		int ialpha = alpha * 255.0;
-		for (int y = 0; y < height; ++y) {
-			for (int x = 0; x < width; ++x) {
+		for (unsigned int y = 0; y < height; ++y) {
+			for (unsigned int x = 0; x < width; ++x) {
 				unsigned char* loc = pixBuffer + pitch * y + x * 4;
 				*(loc + 3) = ialpha;
 			}
