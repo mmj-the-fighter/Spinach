@@ -14,6 +14,14 @@ namespace spn
 	}
 
 	template <typename T>
+	AffineTransform<T>::AffineTransform(const AffineTransform<T>& rhs)
+	{
+		for (int i = 0; i < 9; ++i) {
+			m[i] = rhs.m[i];
+		}
+	}
+
+	template <typename T>
 	void AffineTransform<T>::SetIdentity() {
 		m[0] = T(1); 	m[1] = T(0); 	m[2] = T(0);
 		m[3] = T(0); 	m[4] = T(1);	m[5] = T(0);

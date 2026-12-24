@@ -10,6 +10,7 @@ namespace spn
 	{
 	public:
 		AffineTransform();
+		AffineTransform(const AffineTransform<T>& rhs);
 		//Methods to set transformations
 		void SetIdentity();
 		void SetTranslation(T tx, T ty);
@@ -41,7 +42,7 @@ namespace spn
 		AffineTransform<T>& operator*=(const AffineTransform<T>& rhsTransform);
 		AffineTransform<T>& operator=(const AffineTransform<T>& rhs);
 		AffineTransform<T>& Reset();
-
+		
 
 		
 		const T* Data() const;
