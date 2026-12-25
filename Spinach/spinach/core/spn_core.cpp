@@ -26,7 +26,10 @@ namespace spn
 	{
 		int fps = std::clamp(aFps, 1, 1000);
 		targetFramesPerSecond = fps;
-		targetMillisPerFrame = 1000.0f / static_cast<float>(fps);
+		targetMillisPerFrame = 
+			static_cast<unsigned int>(
+			1000.0f / static_cast<float>(fps)
+				);
 	}
 
 
@@ -115,10 +118,10 @@ namespace spn
 	{
 		SDL_Event event;
 		SDL_zero(event);
-		Uint32 frameStartTime, frameProcTime = 0, waitTime = 0;
+		Uint64 frameStartTime, frameProcTime = 0, waitTime = 0;
 #ifdef SHOWFRAMESTATS
-		Uint32 minFrameProcTime = 1000000;
-		Uint32 maxFrameProcTime = 0;
+		Uint64 minFrameProcTime = 1000000;
+		Uint64 maxFrameProcTime = 0;
 #endif
 		int height = canvas->GetHeight();
 		int pitch = canvas->GetPitch();
@@ -195,6 +198,7 @@ namespace spn
 						break;
 #endif
 					}
+					[[fallthrough]];
 				default:
 					if (nullptr != inputHandler){
 						inputHandler(&event);
@@ -261,7 +265,7 @@ namespace spn
 			
 			if (lockFps && frameProcTime < targetMillisPerFrame) {
 				waitTime = targetMillisPerFrame - frameProcTime;
-				SDL_Delay(waitTime);
+				SDL_Delay(static_cast<Uint32>(waitTime));
 			}
 			else {
 				waitTime = 0;
@@ -315,7 +319,7 @@ namespace spn
 				framesCap
 			);
 		}
-		msfGifCentiSecondsPerFrame = canvas->GetLastFrameTime() * 100;
+		msfGifCentiSecondsPerFrame = static_cast<int>(canvas->GetLastFrameTime() * 100.0f);
 		msfGifCentiSecondsPerFrame = std::max(2, msfGifCentiSecondsPerFrame);
 		msf_gif_frame(&msfGifState, canvas->GetPixelBuffer(),
 			msfGifCentiSecondsPerFrame, msfGifQuality,
@@ -394,7 +398,7 @@ namespace spn
 				framesCap
 			);
 		}
-		msfGifCentiSecondsPerFrame = canvas->GetLastFrameTime() * 100;
+		msfGifCentiSecondsPerFrame = static_cast<int>(canvas->GetLastFrameTime() * 100.0f);
 		msfGifCentiSecondsPerFrame = std::max(2, msfGifCentiSecondsPerFrame);
 		msf_gif_frame_to_file(&msfGifState, canvas->GetPixelBuffer(),
 			msfGifCentiSecondsPerFrame, msfGifQuality,

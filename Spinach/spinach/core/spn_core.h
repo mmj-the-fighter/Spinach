@@ -54,14 +54,14 @@ namespace spn
 		};
 		void Destroy();
 	private:
-		char appName[MAX_APP_NAME_LEN + 1];
+		char appName[MAX_APP_NAME_LEN + 1] = {};
 		bool lockFps = false;
 		SDL_Window* window = nullptr;
 		SDL_Renderer* renderer = nullptr;
 		SDL_Texture* texture = nullptr;
-		Image* image;
+		Image* image = nullptr;
 #ifdef  DISPLAY_SPINACH_LOGO
-		Image* logoImage;
+		Image* logoImage = nullptr;
 #endif
 		int initializationResult=0;
 		RFont* font=nullptr;
@@ -77,12 +77,12 @@ namespace spn
 		bool isRecording = false;
 		int recordingPingPongFrame = DEFAULTFPS / 2;
 		int recordingPingPongMaxFrameCount = DEFAULTFPS / 2;
-		MsfGifState msfGifState;
+		MsfGifState msfGifState = {};
 		int msfGifCentiSecondsPerFrame=0;
 		int msfGifQuality=16;
 		void ProcessRecording();
 		void ProcessRecordingToFile();
-		FILE* fpGif;
+		FILE* fpGif=nullptr;
 	public:
 		void StartRecording();
 		void StartRecordingToFile();
