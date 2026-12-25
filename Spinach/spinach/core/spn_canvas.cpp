@@ -351,12 +351,12 @@ namespace spn
 
 	void Canvas::DrawDashedVLine(int x, int y0, int y1)
 	{
-		float dashon = 0.7;
-		float segmentDistance = 15;
+		float dashon = 0.7f;
+		float segmentDistance = 15.0f;
 		float dashonDist = dashon * segmentDistance;
 		float distanceCovered = 0;
 
-		if (x < 0 || x >= width) {
+		if (x < 0 || static_cast<unsigned int>(x) >= width) {
 			return;
 		}
 
@@ -368,8 +368,8 @@ namespace spn
 			y0 = 0;
 		}
 
-		if (y1 >= height) {
-			y1 = height - 1;
+		if (static_cast<unsigned int>(y1) >= height) {
+			y1 = static_cast<int>(height) - 1; 
 		}
 
 		unsigned char* loc = pixBuffer + y0 * pitch + x * 4;
@@ -390,12 +390,12 @@ namespace spn
 	
 	void Canvas::DrawDashedHLine(int y, int x0, int x1)
 	{
-		float dashon = 0.7;
-		float segmentDistance = 15;
+		float dashon = 0.7f;
+		float segmentDistance = 15.0f;
 		float dashonDist = dashon * segmentDistance;
-		float distanceCovered = 0;
+		float distanceCovered = 0.0f;
 
-		if (y < 0 || y >= height) {
+		if (y < 0 || static_cast<unsigned int>(y) >= height) {
 			return;
 		}
 
@@ -407,8 +407,8 @@ namespace spn
 			x0 = 0;
 		}
 
-		if (x1 >= width) {
-			x1 = width - 1;
+		if (static_cast<unsigned int>(x1) >= width) {
+			x1 = static_cast<int>(width) - 1;
 		}
 
 		unsigned char* loc = pixBuffer + y * pitch + x0 * 4;
@@ -429,10 +429,10 @@ namespace spn
 
 	void Canvas::DrawDashedLine(int x0, int y0, int x1, int y1)
 	{
-		float dashon = 0.7;
-		float segmentDistance = 15;
+		float dashon = 0.7f;
+		float segmentDistance = 15.0f;
 		float dashonDist = dashon * segmentDistance;
-		float distanceCovered = 0;
+		float distanceCovered = 0.0f;
 
 		if (IsOutsideBounds(x0, y0) || IsOutsideBounds(x1, y1)) {
 			return;
@@ -454,8 +454,8 @@ namespace spn
 		yIncr = dy / static_cast<float>(steps);
 
 		
-		x = x0;
-		y = y0;
+		x = static_cast<float>(x0);
+		y = static_cast<float>(y0);
 		for (int i = 0; i < steps; i++) {
 			int ix = static_cast<int>(x + 0.5f);
 			int iy = static_cast<int>(y + 0.5f);
@@ -479,12 +479,12 @@ namespace spn
 
 	void Canvas::DrawLine(int x0, int y0, int x1, int y1)
 	{
-		if (x0 < 0 || x0 > width - 1 || y0 < 0 || y0 > height - 1) {
+		if (IsOutsideBounds(x0, y0) || IsOutsideBounds(x1, y1)) {
 			return;
 		}
-		if (x1 < 0 || x1 > width - 1 || y1 < 0 || y1 > height - 1) {
-			return;
-		}
+		
+		
+		
 
 		float x, y, xIncr, yIncr;
 		int steps;
@@ -499,8 +499,8 @@ namespace spn
 		}
 		xIncr = dx / static_cast<float>(steps);
 		yIncr = dy / static_cast<float>(steps);
-		x = x0;
-		y = y0;
+		x = static_cast<float>(x0);
+		y = static_cast<float>(y0);
 		for (int i = 0; i < steps; i++) {
 			int ix = static_cast<int>(x + 0.5f);
 			int iy = static_cast<int>(y + 0.5f);
@@ -515,9 +515,14 @@ namespace spn
 	}
 
 	void Canvas::DrawDot(int x, int y) {
-		for (int yy = y - strokeRadius; yy <= y + strokeRadius; ++yy)
+		int minx = static_cast<int>(x - strokeRadius);
+		int miny = static_cast<int>(y - strokeRadius);
+		int maxx = static_cast<int>(x + strokeRadius);
+		int maxy = static_cast<int>(y + strokeRadius);
+
+		for (int yy = miny; yy <= maxy; ++yy)
 		{
-			for (int xx = x - strokeRadius; xx <= x + strokeRadius; ++xx)
+			for (int xx = minx; xx <= maxx; ++xx)
 			{
 				if (IsOutsideBounds(xx, yy)) {
 					continue;
@@ -589,17 +594,22 @@ namespace spn
 		}
 		xIncr = dx / static_cast<float>(steps);
 		yIncr = dy / static_cast<float>(steps);
-		x = x0;
-		y = y0;
+		x = static_cast<float>(x0);
+		y = static_cast<float>(y0);
 		for (int i = 0; i < steps; i++) {
 			int ix = static_cast<int>(x + 0.5f);
 			int iy = static_cast<int>(y + 0.5f);
 
 			//DrawFilledCircle(ix, iy, radius);
 
-			for (int yy = iy - strokeRadius; yy <= iy + strokeRadius; ++yy)
+			int minx = static_cast<int>(ix - strokeRadius);
+			int miny = static_cast<int>(iy - strokeRadius);
+			int maxx = static_cast<int>(ix + strokeRadius);
+			int maxy = static_cast<int>(iy + strokeRadius);
+
+			for (int yy = miny; yy <= maxy; ++yy)
 			{
-				for (int xx = ix - strokeRadius; xx <= ix + strokeRadius; ++xx)
+				for (int xx = minx; xx <= maxx; ++xx)
 				{
 					if (IsOutsideBounds(xx, yy)) {
 						continue;
@@ -632,7 +642,7 @@ namespace spn
 		DrawDashedVLine(right, top, bottom);
 	}
 	void Canvas::DrawRectangle(int left, int top, int right, int bottom) {
-		if (left < 0 || right > width - 1 || top < 0 || bottom > height - 1) {
+		if (IsOutsideBounds(left, top) || IsOutsideBounds(right, bottom)) {
 			return;
 		}
 		//DrawLine(left, top, right, top);
@@ -878,8 +888,8 @@ namespace spn
 		//int textHeight = font->GetCellHeight();
 		int textHeight = font->GetCharHeight();
 		int textWidth = font->GetCharWidth(c);
-		w = textWidth;
-		h = textHeight;
+		w = static_cast<float>(textWidth);
+		h = static_cast<float>(textHeight);
 	}
 
 
@@ -894,8 +904,8 @@ namespace spn
 		for (int i = 0; (c = text[i]) != '\0'; i++) {
 			textWidth += font->GetCharWidth(c);
 		}
-		w = textWidth;
-		h = textHeight;
+		w = static_cast<float>(textWidth);
+		h = static_cast<float>(textHeight);
 	}
 
 	void Canvas::GetCStringDisplaySizeInRange(const char* text, int start, int end, float& w, float& h)
@@ -910,12 +920,14 @@ namespace spn
 		for (int i = start; i <= end && (c = text[i]) != '\0'; i++) {
 			textWidth += font->GetCharWidth(c);
 		}
-		w = textWidth;
-		h = textHeight;
+		w = static_cast<float>(textWidth);
+		h = static_cast<float>(textHeight);
 	}
 
 	void Canvas::SetAlpha(float alpha) {
-		int ialpha = alpha * 255.0;
+		unsigned char ialpha = static_cast<unsigned char>( 
+			std::clamp(alpha * 255.0f, 0.0f, 255.0f) 
+			);
 		for (unsigned int y = 0; y < height; ++y) {
 			for (unsigned int x = 0; x < width; ++x) {
 				unsigned char* loc = pixBuffer + pitch * y + x * 4;
@@ -965,7 +977,7 @@ namespace spn
 		int x, y;
 
 
-		/* culling */
+		// culling
 		if (
 			//(dstXStart + srcWidth < 0 || dstXStart >= width) ||
 			//(dstYStart + srcHeight < 0 || dstYStart >= height)
@@ -979,7 +991,7 @@ namespace spn
 		}
 
 
-		/*compute intersection of e.g.: r1(image) with r2(screen) */
+		//compute intersection of e.g.: r1(image) with r2(screen) 
 		Rect r1;
 		r1.left = dstXStart;
 		r1.top = dstYStart;
@@ -996,7 +1008,7 @@ namespace spn
 		FindRectToRectIntersection(r1, r2, ir);
 
 
-		/*clip new */
+		// clip new
 		int sx, sy, tw, th;
 		int srcX, srcY;
 		sx = ir.left - r1.left;
@@ -1009,8 +1021,8 @@ namespace spn
 		bool fColorReplace = newColorR >= 0 && newColorG >= 0 && newColorB >= 0;
 		bool fChromaKeyed = chromaR >= 0 && chromaG >= 0 && chromaB >= 0;
 
-		/*iterate through source rectangle * /
-		/* copy to destination */
+		// iterate through source rectangle 
+		// copy to destination
 		for (srcY = srcYStart + sy, y = 0; srcY < (srcYStart + sy + th); ++srcY, ++y)
 		{
 			for (srcX = srcXStart + sx, x = 0; srcX < (srcXStart + sx + tw); ++srcX, ++x)
@@ -1057,8 +1069,8 @@ namespace spn
 
 	//For Turtle graphics
 	void Canvas::MoveTo(int x, int y) {
-		tgX = x;
-		tgY = y;
+		tgX = static_cast<float>(x);
+		tgY = static_cast<float>(y);
 	}
 
 	void Canvas::TurnTo(float angle) {
@@ -1080,7 +1092,10 @@ namespace spn
 		tgX += distance * cos(tgAngle);
 		tgY += distance * sin(tgAngle);
 		if (draw) {
-			DrawLine(prvX, prvY, tgX, tgY);
+			DrawLine(static_cast<int>(prvX),
+				static_cast<int>(prvY),
+				static_cast<int>(tgX), 
+				static_cast<int>(tgY));
 		}
 	}
 
@@ -1091,7 +1106,10 @@ namespace spn
 		tgX -= distance * cos(tgAngle);
 		tgY -= distance * sin(tgAngle);
 		if (draw) {
-			DrawLine(prvX, prvY, tgX, tgY);
+			DrawLine(static_cast<int>(prvX),
+				static_cast<int>(prvY),
+				static_cast<int>(tgX),
+				static_cast<int>(tgY));
 		}
 	}
 
