@@ -215,7 +215,7 @@ namespace spn
 		if (det == 0) {
 			return false;
 		}
-		T invDet = 1.0 / det;
+		T invDet = static_cast<T>(1.0) / det;
 		T r[9];
 		r[0] =  (m[4] * m[8] - m[5] * m[7]) * invDet;
 		r[1] =  (m[2] * m[7] - m[1] * m[8]) * invDet;
