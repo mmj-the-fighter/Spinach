@@ -17,8 +17,8 @@ namespace spn
 		//four corner points of the source image and finding the bounding box
 		//get source size
 		Canvas* srcCvs = srcImage->GetCanvas();
-		float srcWt = srcCvs->GetWidth();
-		float srcHt = srcCvs->GetHeight();
+		float srcWt = static_cast<float>(srcCvs->GetWidth());
+		float srcHt = static_cast<float>(srcCvs->GetHeight());
 		//make corners
 		Vec3d<float> lt = { 0.0f, 0.0f, 1.0f };
 		Vec3d<float> rt = { srcWt, 0.0f, 1.0f };
