@@ -48,8 +48,8 @@ namespace spn
 		}
 		
 		void Sprite::SetPosition(int ax, int ay) {
-			pos.x = ax;
-			pos.y = ay;
+			pos.x = static_cast<float>(ax);
+			pos.y = static_cast<float>(ay);
 		}
 		
 		void Sprite::EnableAnimation(bool flag){
@@ -86,7 +86,10 @@ namespace spn
 		}
 		
 		void Sprite::Display(Canvas* canvas) {
-			canvas->DrawSubImage(image, pos.x, pos.y, frmPosx, frmPosy, fw, fh);
+			canvas->DrawSubImage(image, 
+				static_cast<int>(pos.x),
+				static_cast<int>(pos.y), 
+				frmPosx, frmPosy, fw, fh);
 		}
 
 		bool Sprite::AddAnim(int animId, int startFrame, int endFrame) {
