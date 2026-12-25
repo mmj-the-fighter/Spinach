@@ -38,7 +38,7 @@ namespace spn
 		
 		while (getline(inputFile, line)) 
 		{
-			int lineLength = line.size();
+			int lineLength = static_cast<int>(line.size());
 			++lineNum;
 			if (lineNum == 1 || lineNum == 2 || lineNum == 6) {
 				continue;

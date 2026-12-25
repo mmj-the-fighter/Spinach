@@ -35,12 +35,12 @@ namespace spn
 	private:
 		RFont(RFont& c, spn::Image *image);
 		spn::Image *image;
-		unsigned char baseChar;
-		int cellWidth;
-		int cellHeight;
-		int fontHeight;
+		unsigned char baseChar = 1;
+		int cellWidth = 1;
+		int cellHeight = 1;
+		int fontHeight = 1;
 		int fontWidth[256];
-		bool isInitSuccess;
+		bool isInitSuccess = false;
 		bool Create(const char* fontImageFileName, const char* fontCsvFileName);
 		void Destroy();
 	};
