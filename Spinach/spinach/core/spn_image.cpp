@@ -73,7 +73,8 @@ namespace spn
 		canvas = new Canvas(width, height);
 		unsigned char* pixels = canvas->GetPixelBuffer();
 		int pitch = canvas->GetPitch();
-		int colorA = alpha * 255.0;
+		alpha = std::clamp(alpha, 0.0f, 1.0f);
+		unsigned char colorA = static_cast<unsigned char>(alpha * 255.0);
 		for (int y = 0; y < height; ++y) {
 			for (int x = 0; x < width; ++x) {
 				unsigned char* loc = pixels + pitch * y + x * 4;
@@ -130,7 +131,7 @@ namespace spn
 		NSVGimage* image = NULL;
 		NSVGrasterizer* rast = NULL;
 		unsigned char* img = NULL;
-		int w, h, bpp;
+		int w, h, bpp=4;
 		int num_of_pixels;
 		int i;
 		image = nsvgParseFromFile(fileName, "px", dpi);
@@ -148,7 +149,7 @@ namespace spn
 			return false;
 		}
 
-		img = (unsigned char*)malloc(w * h * 4);
+		img = (unsigned char*)malloc(w * h * bpp);
 		if (img == NULL) {
 			std::cout << "nanosvg: Could not alloc image buffer.\n";
 			nsvgDeleteRasterizer(rast);
@@ -245,7 +246,7 @@ namespace spn
 		int numPixels = width * height;
 		canvas = new Canvas(width, height);
 		unsigned char* dstloc = canvas->GetPixelBuffer();
-		unsigned char red, green, blue;
+		//unsigned char red, green, blue;
 		for (int i = 0; i < numPixels; ++i) {
 			file.read((char*)buffer, 3);
 			*dstloc = buffer[2];
@@ -265,37 +266,57 @@ namespace spn
 		return false;
 	}
 
+	//Rewritten version with AI
 	bool Image::SaveAsPng(const char* fileName)
 	{
 		Canvas* canvas = GetCanvas();
-		int pitch = canvas->GetPitch();
-		unsigned char* loc;
 
-		unsigned char* png_data = new unsigned char[canvas->GetPixelDataLength()];
-		int  height = canvas->GetHeight();
-		int  width = canvas->GetWidth();
-		unsigned char* pixels = canvas->GetPixelBuffer();
+		const unsigned int width = canvas->GetWidth();
+		const unsigned int height = canvas->GetHeight();
 
-		int i = 0;
-		for (int y = 0; y < height; ++y)
-		{
-			for (int x = 0; x < width; ++x)
-			{
-				loc = pixels + pitch * y + x * 4;
-				int b = *loc;
-				int g = *(loc + 1);
-				int r = *(loc + 2);
-				int a = *(loc + 3);
-				png_data[i] = r;
-				png_data[i + 1] = g;
-				png_data[i + 2] = b;
-				png_data[i + 3] = a;
-				i += 4;
+		if (fileName == nullptr || width == 0 || height == 0) {
+			return false;
+		}
+
+		const size_t pngPitch = static_cast<size_t>(width) * 4;
+
+		if (pngPitch > static_cast<size_t>(std::numeric_limits<int>::max())) {
+			return false;
+		}
+
+		const size_t pitch = canvas->GetPitch();
+		const size_t dataLength = canvas->GetPixelDataLength();
+
+		const unsigned char* pixels = canvas->GetPixelBuffer();
+
+		if (pixels == nullptr) {
+			return false;
+		}
+
+		std::vector<unsigned char> pngData(dataLength);
+
+		size_t i = 0;
+
+		for (unsigned int y = 0; y < height; ++y) {
+			for (unsigned int x = 0; x < width; ++x) {
+				const unsigned char* loc =
+					pixels + pitch * y + static_cast<size_t>(x) * 4;
+
+				pngData[i++] = loc[2];
+				pngData[i++] = loc[1];
+				pngData[i++] = loc[0];
+				pngData[i++] = loc[3];
 			}
 		}
-		stbi_write_png(fileName, width, height, 4, png_data, pitch);
-		delete[] png_data;
-		return true;
+
+		return stbi_write_png(
+			fileName,
+			static_cast<int>(width),
+			static_cast<int>(height),
+			4,
+			pngData.data(),
+			static_cast<int>(pngPitch)
+		) != 0;
 	}
 
 
